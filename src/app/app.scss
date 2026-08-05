@@ -1,0 +1,131 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+.app-header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  min-height: 64px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-header);
+
+  &::after {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--color-portal);
+    content: '';
+    opacity: 0.65;
+  }
+}
+
+.header-content {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+
+  strong,
+  small {
+    display: block;
+  }
+
+  strong {
+    font-size: 1rem;
+    line-height: 1.15;
+  }
+
+  small {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+}
+
+.portal-mark {
+  width: 32px;
+  height: 32px;
+  border: 7px solid var(--color-portal-soft);
+  border-radius: 50%;
+  background: var(--color-portal);
+  box-shadow: inset 0 0 0 3px var(--color-surface);
+}
+
+nav a {
+  min-height: 44px;
+  color: var(--color-text-muted);
+}
+
+nav .active-link {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.app-main {
+  flex: 1;
+  padding-block: var(--space-12);
+  outline: none;
+}
+
+.app-footer {
+  padding-block: var(--space-4);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  font-size: 0.875rem;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.app-footer a {
+  color: var(--color-primary);
+}
+
+.app-footer a:visited {
+  color: #6936a3;
+}
+
+@media (max-width: 599px) {
+  .app-header,
+  .header-content {
+    min-height: 56px;
+  }
+
+  .portal-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .app-main {
+    padding-block: var(--space-8);
+  }
+
+  .footer-content {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+}

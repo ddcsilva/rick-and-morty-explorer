@@ -1,0 +1,41 @@
+<a class="skip-link" href="#main-content">Pular para o conteúdo</a>
+
+<div class="app-shell">
+  <header class="app-header">
+    <div class="app-container header-content">
+      <a class="brand" routerLink="/characters" aria-label="Rick and Morty Explorer — início">
+        <span class="portal-mark" aria-hidden="true"></span>
+        <span>
+          <strong>Rick and Morty</strong>
+          <small>Explorer</small>
+        </span>
+      </a>
+
+      <nav aria-label="Navegação principal">
+        <a
+          mat-button
+          routerLink="/characters"
+          routerLinkActive="active-link"
+          [routerLinkActiveOptions]="{ exact: false }">
+          Personagens
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main" tabindex="-1">
+    <div class="app-container">
+      <router-outlet />
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="app-container footer-content">
+      <span>
+        Desenvolvido por
+        <a href="https://github.com/ddcsilva" target="_blank" rel="noopener noreferrer">Danilo Silva</a>
+      </span>
+      <a href="https://rickandmortyapi.com" target="_blank" rel="noopener noreferrer"> Dados: Rick and Morty API </a>
+    </div>
+  </footer>
+</div>

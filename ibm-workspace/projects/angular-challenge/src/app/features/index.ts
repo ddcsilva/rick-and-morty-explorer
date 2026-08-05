@@ -1,2 +1,0 @@
-// Characters
-export * from './characters';

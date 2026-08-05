@@ -1,0 +1,19 @@
+<div class="dialog-heading">
+  <span class="warning-icon" aria-hidden="true"><mat-icon>delete</mat-icon></span>
+  <div>
+    <h2 id="delete-dialog-title" mat-dialog-title>Excluir personagem?</h2>
+    <p id="delete-dialog-description">Você está prestes a excluir “{{ data.characterName }}”.</p>
+  </div>
+</div>
+
+<mat-dialog-content>
+  <p>Essa ação não pode ser desfeita.</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false" cdkFocusInitial>Cancelar</button>
+  <button mat-flat-button type="button" color="warn" [mat-dialog-close]="true">
+    <mat-icon aria-hidden="true">delete</mat-icon>
+    Excluir
+  </button>
+</mat-dialog-actions>
