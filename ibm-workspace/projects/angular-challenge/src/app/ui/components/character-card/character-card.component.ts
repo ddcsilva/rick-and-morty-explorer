@@ -4,12 +4,11 @@ import { Character } from '@features/index';
 import { CharacterSpeciesPipe, CharacterStatusPipe } from '@ui/index';
 
 @Component({
-  selector: 'ibm-character-card',
-  standalone: true,
-  imports: [MatCardModule, CharacterStatusPipe, CharacterSpeciesPipe],
-  templateUrl: './character-card.component.html',
-  styleUrl: './character-card.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'ibm-character-card',
+    imports: [MatCardModule, CharacterStatusPipe, CharacterSpeciesPipe],
+    templateUrl: './character-card.component.html',
+    styleUrl: './character-card.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CharacterCardComponent {
   // Inputs

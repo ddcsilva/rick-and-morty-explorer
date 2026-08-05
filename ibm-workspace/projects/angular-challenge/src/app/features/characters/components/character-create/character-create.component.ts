@@ -5,13 +5,12 @@ import { CharacterFormComponent } from '../character-form/character-form.compone
 import { CharacterForm, CharacterStore } from '@features/characters';
 
 @Component({
-  selector: 'ibm-character-create',
-  standalone: true,
-  imports: [CharacterFormComponent],
-  template: `
+    selector: 'ibm-character-create',
+    imports: [CharacterFormComponent],
+    template: `
     <ibm-character-form [isEditing]="false" (formSubmit)="onFormSubmit($event)" (formCancel)="onFormCancel()" />
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CharacterCreateComponent {
   private readonly router = inject(Router);

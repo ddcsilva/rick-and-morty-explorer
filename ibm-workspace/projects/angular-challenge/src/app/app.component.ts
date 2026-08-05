@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MainLayoutComponent } from '@app/layout';
 
 @Component({
   selector: 'ibm-root',
-  standalone: true,
   imports: [MainLayoutComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ` <ibm-main-layout></ibm-main-layout> `,
 })
 export class AppComponent {}

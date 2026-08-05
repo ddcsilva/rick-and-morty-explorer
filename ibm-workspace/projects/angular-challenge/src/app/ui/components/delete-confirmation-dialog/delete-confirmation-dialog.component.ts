@@ -12,12 +12,11 @@ export interface DeleteConfirmationData {
 }
 
 @Component({
-  selector: 'ibm-delete-confirmation-dialog',
-  standalone: true,
-  imports: [MatDialogModule, MatButtonModule, MatIconModule],
-  templateUrl: './delete-confirmation-dialog.component.html',
-  styleUrls: ['./delete-confirmation-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'ibm-delete-confirmation-dialog',
+    imports: [MatDialogModule, MatButtonModule, MatIconModule],
+    templateUrl: './delete-confirmation-dialog.component.html',
+    styleUrls: ['./delete-confirmation-dialog.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DeleteConfirmationDialogComponent {
   public dialogRef = inject(MatDialogRef<DeleteConfirmationDialogComponent>);

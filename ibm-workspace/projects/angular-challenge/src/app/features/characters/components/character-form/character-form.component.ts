@@ -8,15 +8,13 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
-import { CommonModule } from '@angular/common';
+
 import { Character, CharacterStatus, CharacterGender, CharacterForm, CharacterStore } from '@features/characters';
 import { CharacterStatusPipe, CharacterGenderPipe } from '@ui/index';
 
 @Component({
   selector: 'ibm-character-form',
-  standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,

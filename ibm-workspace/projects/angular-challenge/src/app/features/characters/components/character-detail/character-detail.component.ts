@@ -12,22 +12,21 @@ import { CharacterSpeciesPipe, CharacterStatusPipe, CharacterGenderPipe } from '
 import { DeleteConfirmationDialogComponent, DeleteConfirmationData } from '@ui/components';
 
 @Component({
-  selector: 'ibm-character-detail',
-  standalone: true,
-  imports: [
-    MatCardModule,
-    MatButtonModule,
-    MatIconModule,
-    MatProgressSpinnerModule,
-    MatChipsModule,
-    MatDialogModule,
-    CharacterStatusPipe,
-    CharacterSpeciesPipe,
-    CharacterGenderPipe,
-  ],
-  templateUrl: './character-detail.component.html',
-  styleUrl: './character-detail.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'ibm-character-detail',
+    imports: [
+        MatCardModule,
+        MatButtonModule,
+        MatIconModule,
+        MatProgressSpinnerModule,
+        MatChipsModule,
+        MatDialogModule,
+        CharacterStatusPipe,
+        CharacterSpeciesPipe,
+        CharacterGenderPipe,
+    ],
+    templateUrl: './character-detail.component.html',
+    styleUrl: './character-detail.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CharacterDetailComponent implements OnInit {
   private store = inject(CharacterStore);

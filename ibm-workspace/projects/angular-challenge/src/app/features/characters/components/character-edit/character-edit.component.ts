@@ -5,21 +5,13 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { CommonModule } from '@angular/common';
+
 import { CharacterFormComponent } from '../character-form/character-form.component';
 import { Character, CharacterForm, CharacterStore } from '@features/characters';
 
 @Component({
   selector: 'ibm-character-edit',
-  standalone: true,
-  imports: [
-    CommonModule,
-    MatProgressSpinnerModule,
-    MatCardModule,
-    MatButtonModule,
-    MatIconModule,
-    CharacterFormComponent,
-  ],
+  imports: [MatProgressSpinnerModule, MatCardModule, MatButtonModule, MatIconModule, CharacterFormComponent],
   template: `
     @if (loading()) {
       <div class="loading-container">

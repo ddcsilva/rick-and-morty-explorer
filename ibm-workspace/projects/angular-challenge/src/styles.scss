@@ -7,7 +7,8 @@
 @tailwind components;
 @tailwind utilities;
 
-@include mat.core();
+@include mat.elevation-classes();
+@include mat.app-background();
 
 // ===========================
 // PALETAS DE CORES CUSTOMIZADAS
@@ -149,18 +150,18 @@ body {
 
 // Snackbar de sucesso
 .success-snackbar {
-  --mdc-snackbar-container-color: #10b981;
-  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snackbar-container-color: #10b981;
+  --mat-snackbar-supporting-text-color: #ffffff;
 }
 
 // Snackbar de erro
 .error-snackbar {
-  --mdc-snackbar-container-color: #ef4444;
-  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snackbar-container-color: #ef4444;
+  --mat-snackbar-supporting-text-color: #ffffff;
 }
 
 // Snackbar informativo
 .info-snackbar {
-  --mdc-snackbar-container-color: #3b82f6;
-  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snackbar-container-color: #3b82f6;
+  --mat-snackbar-supporting-text-color: #ffffff;
 }

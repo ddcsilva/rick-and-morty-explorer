@@ -5,12 +5,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { VERSION as ANGULAR_VERSION } from '@angular/core';
 
 @Component({
-  selector: 'ibm-main-layout',
-  standalone: true,
-  imports: [RouterLink, RouterOutlet, RouterLinkActive, MatToolbarModule, MatButtonModule],
-  templateUrl: './main-layout.component.html',
-  styleUrl: './main-layout.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'ibm-main-layout',
+    imports: [RouterLink, RouterOutlet, RouterLinkActive, MatToolbarModule, MatButtonModule],
+    templateUrl: './main-layout.component.html',
+    styleUrl: './main-layout.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MainLayoutComponent {
   readonly angularVersion = ANGULAR_VERSION.major;

@@ -10,19 +10,18 @@ import { Router } from '@angular/router';
 import { CharacterCardComponent } from '@ui/components/character-card/character-card.component';
 
 @Component({
-  selector: 'ibm-character-list',
-  standalone: true,
-  imports: [
-    MatButtonModule,
-    MatProgressSpinnerModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatIconModule,
-    CharacterCardComponent,
-  ],
-  templateUrl: './character-list.component.html',
-  styleUrl: './character-list.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'ibm-character-list',
+    imports: [
+        MatButtonModule,
+        MatProgressSpinnerModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatIconModule,
+        CharacterCardComponent,
+    ],
+    templateUrl: './character-list.component.html',
+    styleUrl: './character-list.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CharacterListComponent implements OnInit, OnDestroy {
   protected store = inject(CharacterStore);
