@@ -42,8 +42,8 @@ A aplicação estará disponível em `http://localhost:4200`.
 | ----------------------- | ------------------------------------------ |
 | `npm start`             | inicia o servidor de desenvolvimento       |
 | `npm run build`         | gera o build de produção                   |
-| `npm test`              | executa os testes unitários                |
-| `npm run test:coverage` | executa os testes com cobertura V8         |
+| `npm test`              | executa testes unitários e de integração   |
+| `npm run test:coverage` | exige 100% por arquivo em TS e templates   |
 | `npm run lint`          | valida TypeScript, templates e SCSS        |
 | `npm run format`        | formata os arquivos com Prettier           |
 | `npm run format:check`  | verifica a formatação sem modificar código |
