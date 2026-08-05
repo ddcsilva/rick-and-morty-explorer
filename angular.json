@@ -74,7 +74,17 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "tsconfig.spec.json",
-            "runner": "vitest"
+            "runner": "vitest",
+            "coverageInclude": ["src/app/**/*.ts", "src/app/**/*.html", "src/main.ts"],
+            "coverageExclude": ["src/**/*.spec.ts", "src/app/characters/character-test-data.ts"],
+            "coverageReporters": ["text", "html", "lcov", "json", "json-summary"],
+            "coverageThresholds": {
+              "perFile": true,
+              "statements": 100,
+              "branches": 100,
+              "functions": 100,
+              "lines": 100
+            }
           }
         },
         "lint": {
