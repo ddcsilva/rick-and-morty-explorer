@@ -5,7 +5,13 @@ const angular = require('angular-eslint');
 
 module.exports = tseslint.config(
   {
-    files: ['**/*.ts'],
+    ignores: ['coverage/**', 'dist/**', 'node_modules/**', 'out-tsc/**'],
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+    },
+  },
+  {
+    files: ['src/**/*.ts'],
     extends: [
       eslint.configs.recommended,
       ...tseslint.configs.recommended,
@@ -14,6 +20,13 @@ module.exports = tseslint.config(
     ],
     processor: angular.processInlineTemplates,
     rules: {
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        {
+          fixStyle: 'separate-type-imports',
+          prefer: 'type-imports',
+        },
+      ],
       '@angular-eslint/directive-selector': [
         'error',
         {
@@ -30,10 +43,13 @@ module.exports = tseslint.config(
           style: 'kebab-case',
         },
       ],
+      curly: ['error', 'all'],
+      eqeqeq: ['error', 'always'],
+      'no-console': ['error', { allow: ['error'] }],
     },
   },
   {
-    files: ['**/*.html'],
+    files: ['src/**/*.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
     rules: {},
   }
