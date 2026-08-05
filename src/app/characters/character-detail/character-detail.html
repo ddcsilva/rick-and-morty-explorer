@@ -38,7 +38,7 @@
         height="560"
         (error)="useImageFallback()" />
       } @else {
-      <span class="character-detail__image-fallback" aria-hidden="true">{{ initials() }}</span>
+      <span class="character-detail__image-fallback" aria-hidden="true">{{ initials(character.name) }}</span>
       }
     </div>
 

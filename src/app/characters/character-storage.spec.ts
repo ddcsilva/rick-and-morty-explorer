@@ -15,8 +15,8 @@ describe(CharacterStorage, () => {
   let storage: CharacterStorage;
 
   beforeEach(() => {
-    localStorage.clear();
     vi.restoreAllMocks();
+    localStorage.clear();
     storage = new CharacterStorage();
   });
 
@@ -26,6 +26,12 @@ describe(CharacterStorage, () => {
 
   it('recovers from malformed persisted JSON', () => {
     localStorage.setItem('rick-morty-local-characters', '{broken');
+
+    expect(storage.load()).toEqual([]);
+  });
+
+  it('rejects a valid JSON value that is not a character collection', () => {
+    localStorage.setItem('rick-morty-local-characters', JSON.stringify({ id: 10_001 }));
 
     expect(storage.load()).toEqual([]);
   });
@@ -46,6 +52,34 @@ describe(CharacterStorage, () => {
     expect(storage.load()).toEqual([character]);
   });
 
+  it.each([
+    ['null entry', null],
+    ['primitive entry', 42],
+    ['non-integer id', createCharacter({ id: 10_001.5 })],
+    ['non-positive id', createCharacter({ id: 0 })],
+    ['missing name', { ...createCharacter(), name: null }],
+    ['missing species', { ...createCharacter(), species: null }],
+    ['missing type', { ...createCharacter(), type: null }],
+    ['missing image', { ...createCharacter(), image: null }],
+    ['missing URL', { ...createCharacter(), url: null }],
+    ['missing creation date', { ...createCharacter(), created: null }],
+    ['unsupported status', { ...createCharacter(), status: 'Sleeping' }],
+    ['unsupported gender', { ...createCharacter(), gender: 'Other' }],
+    ['non-array episodes', { ...createCharacter(), episode: null }],
+    ['non-string episode', { ...createCharacter(), episode: ['episode-1', 2] }],
+    ['null origin', { ...createCharacter(), origin: null }],
+    ['primitive origin', { ...createCharacter(), origin: 'Earth' }],
+    ['origin without name', { ...createCharacter(), origin: { name: null, url: '' } }],
+    ['origin without URL', { ...createCharacter(), origin: { name: 'Earth', url: null } }],
+    ['null location', { ...createCharacter(), location: null }],
+    ['location without name', { ...createCharacter(), location: { name: null, url: '' } }],
+    ['location without URL', { ...createCharacter(), location: { name: 'Earth', url: null } }],
+  ])('discards a character with a corrupted %s', (_case, invalidCharacter) => {
+    localStorage.setItem('rick-morty-local-characters', JSON.stringify([invalidCharacter]));
+
+    expect(storage.load()).toEqual([]);
+  });
+
   it('removes the legacy remote placeholder without changing the storage contract', () => {
     localStorage.setItem(
       'rick-morty-local-characters',
@@ -62,14 +96,55 @@ describe(CharacterStorage, () => {
     expect(JSON.parse(localStorage.getItem('rick-morty-local-characters') ?? '[]')[0].id).toBe(10_051);
   });
 
+  it('uses the persisted counter when it is ahead of the stored characters', () => {
+    localStorage.setItem('rick-morty-character-counter', '10500');
+
+    const created = storage.create(draft, [createCharacter({ id: 10_050 })]);
+
+    expect(created.id).toBe(10_501);
+  });
+
+  it('still saves a character if updating the legacy counter fails', () => {
+    const originalSetItem = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key === 'rick-morty-character-counter') {
+        throw new DOMException('Counter blocked', 'SecurityError');
+      }
+      originalSetItem.call(this, key, value);
+    });
+
+    const created = storage.create(draft, []);
+
+    expect(created.id).toBe(10_001);
+    expect(storage.load()).toEqual([created]);
+  });
+
   it('updates and deletes only existing local characters', () => {
-    const character = createCharacter({ id: 10_001 });
-    const updated = storage.update(10_001, { ...draft, name: 'Phoenixperson' }, [character]);
+    const character = createCharacter({ id: 10_001, image: 'https://ui-avatars.com/api/?name=Rick' });
+    const untouched = createCharacter({ id: 10_002, name: 'Morty Smith' });
+    const updated = storage.update(10_001, { ...draft, name: 'Phoenixperson' }, [character, untouched]);
 
     expect(updated?.name).toBe('Phoenixperson');
-    expect(storage.delete(10_001, [updated!])).toBe(true);
-    expect(storage.load()).toEqual([]);
+    expect(updated?.image).toBe('');
+    expect(storage.load().find(item => item.id === untouched.id)).toEqual(untouched);
+    expect(storage.update(99, draft, [character])).toBeNull();
+    expect(storage.delete(10_001, [updated!, untouched])).toBe(true);
+    expect(storage.load()).toEqual([untouched]);
     expect(storage.delete(99, [])).toBe(false);
+  });
+
+  it('reports when local storage is unavailable', () => {
+    vi.spyOn(globalThis, 'localStorage', 'get').mockReturnValue(null as unknown as Storage);
+
+    expect(() => storage.create(draft, [])).toThrow('O armazenamento local não está disponível');
+  });
+
+  it('recovers when browser privacy settings block access to local storage', () => {
+    vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('Access denied', 'SecurityError');
+    });
+
+    expect(storage.load()).toEqual([]);
   });
 
   it('reports a useful error when persistence fails', () => {

@@ -1,5 +1,5 @@
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import type { Character, CharacterApiResponse, CharacterDraft } from './character';
@@ -12,20 +12,22 @@ export class CharacterStore {
   private readonly storage = inject(CharacterStorage);
   private readonly localState = signal<readonly Character[]>(this.storage.load());
   private readonly searchState = signal('');
-  private readonly pageState = signal(1);
   private readonly selectedIdState = signal<number | null>(null);
+  private readonly listActiveState = signal(false);
 
   private readonly debouncedSearch = toSignal(
     toObservable(this.searchState).pipe(debounceTime(300), distinctUntilChanged()),
     { initialValue: '' }
   );
-  private readonly listRequestKey = computed(
-    () => `${this.pageState()}|${this.debouncedSearch().trim().toLocaleLowerCase('pt-BR')}`
-  );
-  private readonly autoRetryKey = signal<string | null>(null);
-  private readonly autoRetrying = signal(false);
-
+  private readonly pageState = linkedSignal(() => {
+    this.debouncedSearch();
+    return 1;
+  });
   private readonly listResource = httpResource<CharacterApiResponse>(() => {
+    if (!this.listActiveState()) {
+      return undefined;
+    }
+
     const name = this.debouncedSearch().trim();
     return {
       url: CHARACTER_API_URL,
@@ -58,8 +60,8 @@ export class CharacterStore {
   });
   readonly apiCharacters = computed(() => (this.listResource.hasValue() ? this.listResource.value().results : []));
   readonly totalPages = computed(() => (this.listResource.hasValue() ? this.listResource.value().info.pages : 0));
-  readonly loading = computed(() => this.listResource.isLoading() || this.isAutoRetrying());
-  readonly error = computed(() => (this.isAutoRetrying() ? null : this.mapListError(this.listResource.error())));
+  readonly loading = this.listResource.isLoading;
+  readonly error = computed(() => this.mapListError(this.listResource.error()));
   readonly hasPreviousPage = computed(() => this.pageState() > 1);
   readonly hasNextPage = computed(() => this.pageState() < this.totalPages());
   readonly hasAnyCharacter = computed(
@@ -90,17 +92,20 @@ export class CharacterStore {
       : 'Não foi possível carregar este personagem.';
   });
 
-  constructor() {
-    effect(() => this.retryTransientListError());
-  }
-
   setSearchTerm(searchTerm: string): void {
     if (searchTerm === this.searchState()) {
       return;
     }
 
     this.searchState.set(searchTerm);
-    this.pageState.set(1);
+  }
+
+  activateList(): void {
+    this.listActiveState.set(true);
+  }
+
+  deactivateList(): void {
+    this.listActiveState.set(false);
   }
 
   clearSearch(): void {
@@ -126,8 +131,6 @@ export class CharacterStore {
   }
 
   retryList(): void {
-    this.autoRetryKey.set(null);
-    this.autoRetrying.set(false);
     this.listResource.reload();
   }
 
@@ -164,6 +167,9 @@ export class CharacterStore {
   deleteCharacter(id: number): boolean {
     const deleted = this.storage.delete(id, this.localState());
     if (deleted) {
+      if (this.selectedIdState() === id) {
+        this.selectedIdState.set(null);
+      }
       this.localState.update(characters => characters.filter(character => character.id !== id));
     }
 
@@ -176,45 +182,5 @@ export class CharacterStore {
     }
 
     return 'Não foi possível carregar os personagens da API.';
-  }
-
-  private isAutoRetrying(): boolean {
-    return this.autoRetryKey() === this.listRequestKey() && this.autoRetrying();
-  }
-
-  private retryTransientListError(): void {
-    const key = this.listRequestKey();
-    const retryKey = this.autoRetryKey();
-    const error = this.listResource.error();
-    const loading = this.listResource.isLoading();
-
-    if (retryKey && retryKey !== key) {
-      this.autoRetryKey.set(null);
-      this.autoRetrying.set(false);
-      return;
-    }
-
-    if (!error) {
-      if (this.autoRetrying() && !loading) {
-        this.autoRetryKey.set(null);
-        this.autoRetrying.set(false);
-      }
-      return;
-    }
-
-    if (error instanceof HttpErrorResponse && error.status === 404) {
-      return;
-    }
-
-    if (retryKey !== key) {
-      this.autoRetryKey.set(key);
-      this.autoRetrying.set(true);
-      this.listResource.reload();
-      return;
-    }
-
-    if (this.autoRetrying() && !loading) {
-      this.autoRetrying.set(false);
-    }
   }
 }

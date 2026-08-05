@@ -1,9 +1,4 @@
 <section class="character-form" aria-labelledby="form-title">
-  <button mat-button type="button" class="character-form__back-button" (click)="cancelled.emit()">
-    <mat-icon aria-hidden="true">arrow_back</mat-icon>
-    Voltar
-  </button>
-
   <header class="character-form__header">
     <p class="character-form__eyebrow">Personagem local</p>
     <h1 id="form-title" class="character-form__title">{{ editing() ? 'Editar personagem' : 'Criar personagem' }}</h1>
@@ -41,9 +36,6 @@
             <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
             }
           </mat-select>
-          @if (characterForm.status().touched() && characterForm.status().invalid()) {
-          <mat-error>{{ characterForm.status().errors()[0].message }}</mat-error>
-          }
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="character-form__field" subscriptSizing="dynamic">
@@ -53,9 +45,6 @@
             <mat-option [value]="gender">{{ genderLabel(gender) }}</mat-option>
             }
           </mat-select>
-          @if (characterForm.gender().touched() && characterForm.gender().invalid()) {
-          <mat-error>{{ characterForm.gender().errors()[0].message }}</mat-error>
-          }
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="character-form__field" subscriptSizing="dynamic">

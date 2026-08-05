@@ -40,14 +40,17 @@ describe(CharacterCreate, () => {
     let finishNavigation: (navigated: boolean) => void = () => undefined;
     navigate.mockImplementation(() => new Promise<boolean>(resolve => (finishNavigation = resolve)));
     const fixture = TestBed.createComponent(CharacterCreate);
-    fixture.detectChanges();
+    await fixture.whenStable();
     const form = fixture.debugElement.query(By.directive(CharacterForm)).componentInstance as CharacterForm;
 
     form.submitted.emit(draft);
     form.submitted.emit(draft);
 
     expect(createCharacterMock).toHaveBeenCalledOnce();
-    expect(snackBarOpen).toHaveBeenCalledOnce();
+    expect(snackBarOpen).toHaveBeenCalledWith(`“${draft.name}” foi criado.`, 'Fechar', {
+      duration: 4500,
+      panelClass: ['app-snackbar--success'],
+    });
     expect(navigate).toHaveBeenCalledWith(['/characters', createdCharacter.id]);
 
     finishNavigation(true);
@@ -59,15 +62,41 @@ describe(CharacterCreate, () => {
       throw new Error('Storage indisponível.');
     });
     const fixture = TestBed.createComponent(CharacterCreate);
-    fixture.detectChanges();
+    await fixture.whenStable();
     const form = fixture.debugElement.query(By.directive(CharacterForm)).componentInstance as CharacterForm;
 
     form.submitted.emit(draft);
-    await Promise.resolve();
-    fixture.detectChanges();
+    await fixture.whenStable();
 
     expect(fixture.nativeElement.textContent).toContain('Storage indisponível.');
     expect(snackBarOpen).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('uses a stable message when storage throws a non-Error value', async () => {
+    createCharacterMock.mockImplementation(() => {
+      throw 'Storage rejected the operation';
+    });
+    const fixture = TestBed.createComponent(CharacterCreate);
+    await fixture.whenStable();
+    const form = fixture.debugElement.query(By.directive(CharacterForm)).componentInstance as CharacterForm;
+
+    form.submitted.emit(draft);
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain('Não foi possível criar o personagem.');
+    expect(snackBarOpen).not.toHaveBeenCalled();
+  });
+
+  it('returns to the character list when the form is cancelled', async () => {
+    const fixture = TestBed.createComponent(CharacterCreate);
+    await fixture.whenStable();
+    const form = fixture.debugElement.query(By.directive(CharacterForm)).componentInstance as CharacterForm;
+
+    form.cancelled.emit();
+    await fixture.whenStable();
+
+    expect(navigate).toHaveBeenCalledWith(['/characters']);
+    expect(createCharacterMock).not.toHaveBeenCalled();
   });
 });

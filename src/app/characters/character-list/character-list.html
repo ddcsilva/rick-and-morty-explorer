@@ -25,7 +25,7 @@
       [value]="store.searchTerm()"
       (input)="search($event)" />
     @if (store.searchTerm()) {
-    <button mat-icon-button matIconSuffix type="button" aria-label="Limpar busca" (click)="clearSearch()">
+    <button mat-icon-button matIconSuffix type="button" aria-label="Limpar busca" (click)="clearSearch(searchInput)">
       <mat-icon aria-hidden="true">close</mat-icon>
     </button>
     }
@@ -98,7 +98,7 @@
         class="character-list__pagination-button"
         type="button"
         [disabled]="!store.hasPreviousPage()"
-        (click)="previousPage()">
+        (click)="previousPage(apiHeading)">
         <mat-icon aria-hidden="true">arrow_back</mat-icon>
         Anterior
       </button>
@@ -108,7 +108,7 @@
         class="character-list__pagination-button"
         type="button"
         [disabled]="!store.hasNextPage()"
-        (click)="nextPage()">
+        (click)="nextPage(apiHeading)">
         Próxima
         <mat-icon aria-hidden="true">arrow_forward</mat-icon>
       </button>
@@ -126,7 +126,7 @@
     <p class="character-list__empty-description">
       Nenhum resultado para “{{ store.searchTerm() }}”. Tente outro nome ou limpe a busca.
     </p>
-    <button mat-flat-button type="button" (click)="clearSearch()">Limpar busca</button>
+    <button mat-flat-button type="button" (click)="clearSearch(searchInput)">Limpar busca</button>
     } @else {
     <h2 class="character-list__empty-title">Nenhum personagem disponível</h2>
     <p class="character-list__empty-description">Tente carregar novamente ou crie seu primeiro personagem local.</p>

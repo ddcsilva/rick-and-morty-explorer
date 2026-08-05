@@ -1,5 +1,6 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
-import { FormField, form, maxLength, minLength, required, submit } from '@angular/forms/signals';
+import { FormField, form, submit, validate } from '@angular/forms/signals';
+import type { ValidationError } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -48,15 +49,9 @@ export class CharacterForm {
   protected readonly genderLabel = characterGenderLabel;
   protected readonly model = linkedSignal<CharacterDraft>(() => toDraft(this.character()));
   protected readonly characterForm = form(this.model, path => {
-    required(path.name, { message: 'Informe o nome do personagem.' });
-    minLength(path.name, 2, { message: 'Use pelo menos 2 caracteres.' });
-    maxLength(path.name, 50, { message: 'Use no máximo 50 caracteres.' });
-    required(path.status, { message: 'Selecione o status.' });
-    required(path.gender, { message: 'Selecione o gênero.' });
-    required(path.species, { message: 'Informe a espécie.' });
-    minLength(path.species, 2, { message: 'Use pelo menos 2 caracteres.' });
-    maxLength(path.species, 30, { message: 'Use no máximo 30 caracteres.' });
-    maxLength(path.type, 50, { message: 'Use no máximo 50 caracteres.' });
+    validate(path.name, ({ value }) => validateRequiredText(value(), 'Informe o nome do personagem.', 50));
+    validate(path.species, ({ value }) => validateRequiredText(value(), 'Informe a espécie.', 30));
+    validate(path.type, ({ value }) => validateOptionalText(value(), 50));
   });
 
   protected onSubmit(event: SubmitEvent): void {
@@ -69,6 +64,31 @@ export class CharacterForm {
       this.submitted.emit(normalizeDraft(this.model()));
     });
   }
+}
+
+function validateRequiredText(
+  value: string,
+  requiredMessage: string,
+  maximumLength: number
+): ValidationError | undefined {
+  const length = value.trim().length;
+  if (length === 0) {
+    return { kind: 'required', message: requiredMessage };
+  }
+  if (length < 2) {
+    return { kind: 'minLength', message: 'Use pelo menos 2 caracteres.' };
+  }
+  if (length > maximumLength) {
+    return { kind: 'maxLength', message: `Use no máximo ${maximumLength} caracteres.` };
+  }
+
+  return undefined;
+}
+
+function validateOptionalText(value: string, maximumLength: number): ValidationError | undefined {
+  return value.trim().length > maximumLength
+    ? { kind: 'maxLength', message: `Use no máximo ${maximumLength} caracteres.` }
+    : undefined;
 }
 
 function toDraft(character: Character | null): CharacterDraft {

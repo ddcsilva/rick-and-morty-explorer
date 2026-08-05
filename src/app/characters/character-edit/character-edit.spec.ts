@@ -39,27 +39,96 @@ describe(CharacterEdit, () => {
   });
 
   it('updates only a local character and sends one success notification', async () => {
+    let finishNavigation: (navigated: boolean) => void = () => undefined;
+    navigate.mockImplementation(() => new Promise<boolean>(resolve => (finishNavigation = resolve)));
     const fixture = TestBed.createComponent(CharacterEdit);
     fixture.componentRef.setInput('id', String(localCharacter.id));
-    fixture.detectChanges();
+    await fixture.whenStable();
+    const form = fixture.debugElement.query(By.directive(CharacterForm)).componentInstance as CharacterForm;
+
+    form.submitted.emit(draft);
+    form.submitted.emit(draft);
+
+    expect(updateCharacter).toHaveBeenCalledOnce();
+    expect(updateCharacter).toHaveBeenCalledWith(localCharacter.id, draft);
+    expect(snackBarOpen).toHaveBeenCalledWith(`“${draft.name}” foi atualizado.`, 'Fechar', {
+      duration: 4500,
+      panelClass: ['app-snackbar--success'],
+    });
+    expect(navigate).toHaveBeenCalledWith(['/characters', localCharacter.id]);
+
+    finishNavigation(true);
+    await fixture.whenStable();
+  });
+
+  it('keeps API and invalid characters read-only', async () => {
+    const fixture = TestBed.createComponent(CharacterEdit);
+    fixture.componentRef.setInput('id', '1');
+
+    await fixture.whenStable();
+
+    expect(fixture.debugElement.query(By.directive(CharacterForm))).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('não pode ser editado');
+    expect(updateCharacter).not.toHaveBeenCalled();
+  });
+
+  it('ignores a stale form submit after the route changes to a read-only character', async () => {
+    const fixture = TestBed.createComponent(CharacterEdit);
+    fixture.componentRef.setInput('id', String(localCharacter.id));
+    await fixture.whenStable();
+    const form = fixture.debugElement.query(By.directive(CharacterForm)).componentInstance as CharacterForm;
+
+    fixture.componentRef.setInput('id', '1');
+    form.submitted.emit(draft);
+    await fixture.whenStable();
+
+    expect(updateCharacter).not.toHaveBeenCalled();
+    expect(snackBarOpen).not.toHaveBeenCalled();
+  });
+
+  it('shows persistence errors inline without a duplicate notification', async () => {
+    updateCharacter.mockImplementation(() => {
+      throw new Error('Storage indisponível.');
+    });
+    const fixture = TestBed.createComponent(CharacterEdit);
+    fixture.componentRef.setInput('id', String(localCharacter.id));
+    await fixture.whenStable();
     const form = fixture.debugElement.query(By.directive(CharacterForm)).componentInstance as CharacterForm;
 
     form.submitted.emit(draft);
     await fixture.whenStable();
 
-    expect(updateCharacter).toHaveBeenCalledOnce();
-    expect(updateCharacter).toHaveBeenCalledWith(localCharacter.id, draft);
-    expect(snackBarOpen).toHaveBeenCalledOnce();
-    expect(navigate).toHaveBeenCalledWith(['/characters', localCharacter.id]);
+    expect(fixture.nativeElement.textContent).toContain('Storage indisponível.');
+    expect(snackBarOpen).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('keeps API and invalid characters read-only', () => {
+  it('uses a stable message when persistence throws a non-Error value', async () => {
+    updateCharacter.mockImplementation(() => {
+      throw 'Storage rejected the operation';
+    });
     const fixture = TestBed.createComponent(CharacterEdit);
-    fixture.componentRef.setInput('id', '1');
-    fixture.detectChanges();
+    fixture.componentRef.setInput('id', String(localCharacter.id));
+    await fixture.whenStable();
+    const form = fixture.debugElement.query(By.directive(CharacterForm)).componentInstance as CharacterForm;
 
-    expect(fixture.debugElement.query(By.directive(CharacterForm))).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('não pode ser editado');
+    form.submitted.emit(draft);
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain('Não foi possível salvar as alterações.');
+    expect(snackBarOpen).not.toHaveBeenCalled();
+  });
+
+  it('returns to the current detail when editing is cancelled', async () => {
+    const fixture = TestBed.createComponent(CharacterEdit);
+    fixture.componentRef.setInput('id', String(localCharacter.id));
+    await fixture.whenStable();
+    const form = fixture.debugElement.query(By.directive(CharacterForm)).componentInstance as CharacterForm;
+
+    form.cancelled.emit();
+    await fixture.whenStable();
+
+    expect(navigate).toHaveBeenCalledWith(['/characters', localCharacter.id]);
     expect(updateCharacter).not.toHaveBeenCalled();
   });
 });

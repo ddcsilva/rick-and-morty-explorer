@@ -1,5 +1,5 @@
-import type { ElementRef } from '@angular/core';
-import { Component, computed, inject, viewChild } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import type { OnDestroy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,42 +14,46 @@ import { CharacterStore } from '../character-store';
   templateUrl: './character-list.html',
   styleUrl: './character-list.scss',
 })
-export class CharacterList {
+export class CharacterList implements OnDestroy {
   protected readonly store = inject(CharacterStore);
   protected readonly skeletons = Array.from({ length: 8 }, (_, index) => index);
   protected readonly localCharacterCountLabel = computed(() => {
     const count = this.store.filteredLocalCharacters().length;
     return `${count} ${count === 1 ? 'personagem local' : 'personagens locais'}`;
   });
-  private readonly apiHeading = viewChild<ElementRef<HTMLElement>>('apiHeading');
-  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  constructor() {
+    this.store.activateList();
+  }
+
+  ngOnDestroy(): void {
+    this.store.deactivateList();
+  }
 
   protected search(event: Event): void {
     this.store.setSearchTerm((event.target as HTMLInputElement).value);
   }
 
-  protected clearSearch(): void {
+  protected clearSearch(searchInput: HTMLInputElement): void {
     this.store.clearSearch();
-    queueMicrotask(() => this.searchInput()?.nativeElement.focus());
+    queueMicrotask(() => searchInput.focus());
   }
 
-  protected previousPage(): void {
+  protected previousPage(apiHeading: HTMLElement): void {
     if (this.store.previousPage()) {
-      this.focusApiSection();
+      this.focusApiSection(apiHeading);
     }
   }
 
-  protected nextPage(): void {
+  protected nextPage(apiHeading: HTMLElement): void {
     if (this.store.nextPage()) {
-      this.focusApiSection();
+      this.focusApiSection(apiHeading);
     }
   }
 
-  private focusApiSection(): void {
+  private focusApiSection(apiHeading: HTMLElement): void {
     queueMicrotask(() => {
-      const heading = this.apiHeading()?.nativeElement;
-      heading?.focus({ preventScroll: true });
-      heading?.scrollIntoView({
+      apiHeading.focus({ preventScroll: true });
+      apiHeading.scrollIntoView({
         behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
         block: 'start',
       });

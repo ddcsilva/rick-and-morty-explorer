@@ -35,7 +35,7 @@ export class CharacterDetail {
       (this.store.selectedLoading() || (!this.store.selectedCharacter() && !this.store.selectedError()))
   );
   protected readonly imageUnavailable = linkedSignal(() => !this.store.selectedCharacter()?.image);
-  protected readonly initials = computed(() => characterInitials(this.store.selectedCharacter()?.name ?? ''));
+  protected readonly initials = characterInitials;
   protected readonly statusLabel = characterStatusLabel;
   protected readonly speciesLabel = characterSpeciesLabel;
   protected readonly genderLabel = characterGenderLabel;
