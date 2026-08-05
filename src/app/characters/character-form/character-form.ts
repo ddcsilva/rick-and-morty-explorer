@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { FormField, form, maxLength, minLength, required, submit } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -7,7 +7,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { CHARACTER_GENDERS, CHARACTER_STATUSES, Character, CharacterDraft } from '../character';
+import type { Character, CharacterDraft } from '../character';
+import { CHARACTER_GENDERS, CHARACTER_STATUSES } from '../character';
 import { characterGenderLabel, characterStatusLabel } from '../character-labels';
 
 const EMPTY_DRAFT: CharacterDraft = {
@@ -36,7 +37,8 @@ const EMPTY_DRAFT: CharacterDraft = {
 export class CharacterForm {
   readonly character = input<Character | null>(null);
   readonly saveError = input<string | null>(null);
-  readonly saved = output<CharacterDraft>();
+  readonly saving = input(false);
+  readonly submitted = output<CharacterDraft>();
   readonly cancelled = output<void>();
 
   protected readonly editing = computed(() => !!this.character());
@@ -44,7 +46,6 @@ export class CharacterForm {
   protected readonly genderOptions = CHARACTER_GENDERS;
   protected readonly statusLabel = characterStatusLabel;
   protected readonly genderLabel = characterGenderLabel;
-  protected readonly saving = signal(false);
   protected readonly model = linkedSignal<CharacterDraft>(() => toDraft(this.character()));
   protected readonly characterForm = form(this.model, path => {
     required(path.name, { message: 'Informe o nome do personagem.' });
@@ -60,11 +61,12 @@ export class CharacterForm {
 
   protected onSubmit(event: SubmitEvent): void {
     event.preventDefault();
+    if (this.saving()) {
+      return;
+    }
+
     submit(this.characterForm, async () => {
-      this.saving.set(true);
-      this.saved.emit(normalizeDraft(this.model()));
-      await Promise.resolve();
-      this.saving.set(false);
+      this.submitted.emit(normalizeDraft(this.model()));
     });
   }
 }

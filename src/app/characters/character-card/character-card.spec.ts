@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createCharacter } from '../character.test-data';
+import { createCharacter } from '../character-test-data';
 import { CharacterCard } from './character-card';
 
 describe(CharacterCard, () => {
@@ -24,7 +24,7 @@ describe(CharacterCard, () => {
     fixture.componentRef.setInput('character', createCharacter({ status: 'Dead' }));
     await fixture.whenStable();
 
-    expect(fixture.nativeElement.querySelector('.status').textContent).toContain('Morto');
+    expect(fixture.nativeElement.querySelector('.character-card__status').textContent).toContain('Morto');
   });
 
   it('uses initials when an image is missing or broken', async () => {
@@ -34,7 +34,7 @@ describe(CharacterCard, () => {
     fixture.nativeElement.querySelector('img').dispatchEvent(new Event('error'));
     await fixture.whenStable();
 
-    expect(fixture.nativeElement.querySelector('.image-fallback').textContent.trim()).toBe('RS');
+    expect(fixture.nativeElement.querySelector('.character-card__image-fallback').textContent.trim()).toBe('RS');
   });
 
   it('prioritizes the leading image when requested', async () => {

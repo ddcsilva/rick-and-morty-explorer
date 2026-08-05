@@ -1,0 +1,15 @@
+@if (character(); as editableCharacter) {
+<ibm-character-form
+  [character]="editableCharacter"
+  [saveError]="saveError()"
+  [saving]="saving()"
+  (submitted)="update($event)"
+  (cancelled)="cancel()" />
+} @else {
+<section class="character-edit" role="alert">
+  <mat-icon class="character-edit__icon" aria-hidden="true">lock</mat-icon>
+  <h1 class="character-edit__title">Este personagem não pode ser editado</h1>
+  <p class="character-edit__description">A edição está disponível apenas para personagens criados neste navegador.</p>
+  <a mat-flat-button routerLink="/characters">Voltar para personagens</a>
+</section>
+}

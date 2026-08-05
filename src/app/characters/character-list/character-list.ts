@@ -1,4 +1,5 @@
-import { Component, ElementRef, inject, viewChild } from '@angular/core';
+import type { ElementRef } from '@angular/core';
+import { Component, computed, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,6 +17,10 @@ import { CharacterStore } from '../character-store';
 export class CharacterList {
   protected readonly store = inject(CharacterStore);
   protected readonly skeletons = Array.from({ length: 8 }, (_, index) => index);
+  protected readonly localCharacterCountLabel = computed(() => {
+    const count = this.store.filteredLocalCharacters().length;
+    return `${count} ${count === 1 ? 'personagem local' : 'personagens locais'}`;
+  });
   private readonly apiHeading = viewChild<ElementRef<HTMLElement>>('apiHeading');
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 

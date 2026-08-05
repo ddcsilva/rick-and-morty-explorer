@@ -1,11 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
+import type { TestRequest } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Character, CharacterApiResponse, CharacterDraft } from './character';
+import type { Character, CharacterApiResponse, CharacterDraft } from './character';
 import { CharacterStorage } from './character-storage';
 import { CharacterStore } from './character-store';
-import { createCharacter } from './character.test-data';
+import { createCharacter } from './character-test-data';
 
 const apiUrl = 'https://rickandmortyapi.com/api/character';
 const draft: CharacterDraft = {
@@ -109,9 +110,22 @@ describe(CharacterStore, () => {
     setup([localCharacter]);
     expectList().flush(null, { status: 500, statusText: 'Server Error' });
     await settle();
+    expectList().flush(null, { status: 500, statusText: 'Server Error' });
+    await settle();
 
     expect(store.error()).toContain('API');
     expect(store.filteredLocalCharacters()).toEqual([localCharacter]);
+  });
+
+  it('retries a transient list failure once before showing an error', async () => {
+    setup();
+    expectList().flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await settle();
+    expectList().flush(response());
+    await settle();
+
+    expect(store.error()).toBeNull();
+    expect(store.apiCharacters()[0].name).toBe('Rick Sanchez');
   });
 
   it('filters local characters immediately', () => {
@@ -162,6 +176,18 @@ describe(CharacterStore, () => {
     expect(store.selectedCharacter()).toEqual(character);
     expect(store.selectedIsLocal()).toBe(true);
     http.expectNone(`${apiUrl}/${character.id}`);
+  });
+
+  it.each([0, -1, 1.5, Number.NaN])('rejects invalid detail id %s without an HTTP request', invalidId => {
+    setup();
+    flushList(response());
+
+    store.selectCharacter(invalidId);
+    TestBed.tick();
+
+    expect(store.selectedCharacter()).toBeNull();
+    expect(store.selectedLoading()).toBe(false);
+    http.expectNone(request => request.url.startsWith(`${apiUrl}/`));
   });
 
   function setup(localCharacters: readonly Character[] = []): void {

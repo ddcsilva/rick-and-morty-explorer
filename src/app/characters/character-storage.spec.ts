@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CharacterDraft } from './character';
+import type { CharacterDraft } from './character';
 import { CharacterStorage } from './character-storage';
-import { createCharacter } from './character.test-data';
+import { createCharacter } from './character-test-data';
 
 const draft: CharacterDraft = {
   name: 'Birdperson',
@@ -33,6 +33,15 @@ describe(CharacterStorage, () => {
   it('ignores invalid entries while preserving compatible characters', () => {
     const character = createCharacter({ id: 10_001 });
     localStorage.setItem('rick-morty-local-characters', JSON.stringify([character, { id: 'invalid' }]));
+
+    expect(storage.load()).toEqual([character]);
+  });
+
+  it('rejects corrupted nested locations and episode entries', () => {
+    const character = createCharacter({ id: 10_001 });
+    const invalidOrigin = { ...character, id: 10_002, origin: { name: 'Earth' } };
+    const invalidEpisodes = { ...character, id: 10_003, episode: ['episode-1', 2] };
+    localStorage.setItem('rick-morty-local-characters', JSON.stringify([character, invalidOrigin, invalidEpisodes]));
 
     expect(storage.load()).toEqual([character]);
   });

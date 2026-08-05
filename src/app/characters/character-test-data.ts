@@ -1,4 +1,4 @@
-import { Character } from './character';
+import type { Character } from './character';
 
 export function createCharacter(overrides: Partial<Character> = {}): Character {
   return {

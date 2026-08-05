@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, numberAttribute } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -22,11 +22,10 @@ import { DeleteConfirmationDialog } from '../delete-confirmation-dialog/delete-c
   styleUrl: './character-detail.scss',
 })
 export class CharacterDetail {
-  readonly id = input.required<string>();
+  readonly id = input.required({ transform: numberAttribute });
 
   protected readonly store = inject(CharacterStore);
-  protected readonly characterId = computed(() => Number(this.id()));
-  protected readonly invalidId = computed(() => !Number.isInteger(this.characterId()) || this.characterId() <= 0);
+  protected readonly invalidId = computed(() => !Number.isInteger(this.id()) || this.id() <= 0);
   protected readonly errorMessage = computed(() =>
     this.invalidId() ? 'O identificador informado é inválido.' : this.store.selectedError()
   );
@@ -45,7 +44,7 @@ export class CharacterDetail {
   private readonly router = inject(Router);
 
   constructor() {
-    effect(() => this.store.selectCharacter(this.characterId()));
+    effect(() => this.store.selectCharacter(this.id()));
   }
 
   protected useImageFallback(): void {
@@ -66,7 +65,7 @@ export class CharacterDetail {
           width: '440px',
           maxWidth: 'calc(100vw - 32px)',
           ariaLabelledBy: 'delete-dialog-title',
-          ariaDescribedBy: 'delete-dialog-description',
+          ariaDescribedBy: 'delete-dialog-description delete-dialog-warning',
           restoreFocus: true,
         })
         .afterClosed()
@@ -83,13 +82,13 @@ export class CharacterDetail {
 
       this.snackBar.open(`“${character.name}” foi excluído.`, 'Fechar', {
         duration: 4500,
-        panelClass: ['success-snackbar'],
+        panelClass: ['app-snackbar--success'],
       });
       await this.router.navigate(['/characters']);
     } catch {
       this.snackBar.open('Não foi possível excluir o personagem.', 'Fechar', {
         duration: 4500,
-        panelClass: ['error-snackbar'],
+        panelClass: ['app-snackbar--error'],
       });
     }
   }

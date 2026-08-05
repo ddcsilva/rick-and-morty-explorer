@@ -1,7 +1,7 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
-import { Character } from '../character';
+import type { Character } from '../character';
 import { characterInitials, characterSpeciesLabel, characterStatusLabel } from '../character-labels';
 
 @Component({

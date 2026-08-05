@@ -1,4 +1,4 @@
-import { CharacterGender, CharacterStatus } from './character';
+import type { CharacterGender, CharacterStatus } from './character';
 
 const statusLabels: Record<CharacterStatus, string> = {
   Alive: 'Vivo',

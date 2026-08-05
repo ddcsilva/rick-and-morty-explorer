@@ -1,8 +1,8 @@
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { Character, CharacterApiResponse, CharacterDraft } from './character';
+import type { Character, CharacterApiResponse, CharacterDraft } from './character';
 import { CharacterStorage } from './character-storage';
 
 const CHARACTER_API_URL = 'https://rickandmortyapi.com/api/character';
@@ -19,6 +19,11 @@ export class CharacterStore {
     toObservable(this.searchState).pipe(debounceTime(300), distinctUntilChanged()),
     { initialValue: '' }
   );
+  private readonly listRequestKey = computed(
+    () => `${this.pageState()}|${this.debouncedSearch().trim().toLocaleLowerCase('pt-BR')}`
+  );
+  private readonly autoRetryKey = signal<string | null>(null);
+  private readonly autoRetrying = signal(false);
 
   private readonly listResource = httpResource<CharacterApiResponse>(() => {
     const name = this.debouncedSearch().trim();
@@ -53,10 +58,8 @@ export class CharacterStore {
   });
   readonly apiCharacters = computed(() => (this.listResource.hasValue() ? this.listResource.value().results : []));
   readonly totalPages = computed(() => (this.listResource.hasValue() ? this.listResource.value().info.pages : 0));
-  readonly loading = computed(
-    () => this.searchState().trim() !== this.debouncedSearch().trim() || this.listResource.isLoading()
-  );
-  readonly error = computed(() => this.mapListError(this.listResource.error()));
+  readonly loading = computed(() => this.listResource.isLoading() || this.isAutoRetrying());
+  readonly error = computed(() => (this.isAutoRetrying() ? null : this.mapListError(this.listResource.error())));
   readonly hasPreviousPage = computed(() => this.pageState() > 1);
   readonly hasNextPage = computed(() => this.pageState() < this.totalPages());
   readonly hasAnyCharacter = computed(
@@ -86,6 +89,10 @@ export class CharacterStore {
       ? 'Personagem não encontrado.'
       : 'Não foi possível carregar este personagem.';
   });
+
+  constructor() {
+    effect(() => this.retryTransientListError());
+  }
 
   setSearchTerm(searchTerm: string): void {
     if (searchTerm === this.searchState()) {
@@ -119,11 +126,13 @@ export class CharacterStore {
   }
 
   retryList(): void {
+    this.autoRetryKey.set(null);
+    this.autoRetrying.set(false);
     this.listResource.reload();
   }
 
   selectCharacter(id: number): void {
-    this.selectedIdState.set(Number.isFinite(id) && id > 0 ? id : null);
+    this.selectedIdState.set(Number.isInteger(id) && id > 0 ? id : null);
   }
 
   retrySelected(): void {
@@ -167,5 +176,45 @@ export class CharacterStore {
     }
 
     return 'Não foi possível carregar os personagens da API.';
+  }
+
+  private isAutoRetrying(): boolean {
+    return this.autoRetryKey() === this.listRequestKey() && this.autoRetrying();
+  }
+
+  private retryTransientListError(): void {
+    const key = this.listRequestKey();
+    const retryKey = this.autoRetryKey();
+    const error = this.listResource.error();
+    const loading = this.listResource.isLoading();
+
+    if (retryKey && retryKey !== key) {
+      this.autoRetryKey.set(null);
+      this.autoRetrying.set(false);
+      return;
+    }
+
+    if (!error) {
+      if (this.autoRetrying() && !loading) {
+        this.autoRetryKey.set(null);
+        this.autoRetrying.set(false);
+      }
+      return;
+    }
+
+    if (error instanceof HttpErrorResponse && error.status === 404) {
+      return;
+    }
+
+    if (retryKey !== key) {
+      this.autoRetryKey.set(key);
+      this.autoRetrying.set(true);
+      this.listResource.reload();
+      return;
+    }
+
+    if (this.autoRetrying() && !loading) {
+      this.autoRetrying.set(false);
+    }
   }
 }

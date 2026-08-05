@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
 import { MatInputHarness } from '@angular/material/input/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { createCharacter } from '../character.test-data';
+import { createCharacter } from '../character-test-data';
 import { CharacterForm } from './character-form';
 
 describe(CharacterForm, () => {
@@ -22,8 +22,8 @@ describe(CharacterForm, () => {
   it('emits a normalized valid draft exactly once', async () => {
     const fixture = TestBed.createComponent(CharacterForm);
     const loader = TestbedHarnessEnvironment.loader(fixture);
-    const saved = vi.fn();
-    fixture.componentInstance.saved.subscribe(saved);
+    const submitted = vi.fn();
+    fixture.componentInstance.submitted.subscribe(submitted);
     await fixture.whenStable();
     const inputs = await loader.getAllHarnesses(MatInputHarness);
     await inputs[0].setValue('  Summer Smith  ');
@@ -34,8 +34,8 @@ describe(CharacterForm, () => {
     await submitButton.click();
     await fixture.whenStable();
 
-    expect(saved).toHaveBeenCalledTimes(1);
-    expect(saved).toHaveBeenCalledWith(
+    expect(submitted).toHaveBeenCalledTimes(1);
+    expect(submitted).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Summer Smith', species: 'Human', type: 'Teenager' })
     );
   });
@@ -62,5 +62,18 @@ describe(CharacterForm, () => {
     await cancelButton.click();
 
     expect(cancelled).toHaveBeenCalledOnce();
+  });
+
+  it('disables form actions while the page is saving', async () => {
+    const fixture = TestBed.createComponent(CharacterForm);
+    fixture.componentRef.setInput('saving', true);
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    await fixture.whenStable();
+
+    const submitButton = await loader.getHarness(MatButtonHarness.with({ text: /Salvando/ }));
+    const cancelButton = await loader.getHarness(MatButtonHarness.with({ text: 'Cancelar' }));
+
+    expect(await submitButton.isDisabled()).toBe(true);
+    expect(await cancelButton.isDisabled()).toBe(true);
   });
 });

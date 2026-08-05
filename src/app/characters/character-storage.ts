@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { CHARACTER_GENDERS, CHARACTER_STATUSES, Character, CharacterDraft } from './character';
+import type { Character, CharacterDraft } from './character';
+import { CHARACTER_GENDERS, CHARACTER_STATUSES } from './character';
 
 const STORAGE_KEY = 'rick-morty-local-characters';
 const COUNTER_KEY = 'rick-morty-character-counter';
@@ -112,17 +113,30 @@ function isCharacter(value: unknown): value is Character {
   const character = value as Partial<Character>;
   return (
     typeof character.id === 'number' &&
+    Number.isInteger(character.id) &&
+    character.id > 0 &&
     typeof character.name === 'string' &&
     typeof character.species === 'string' &&
     typeof character.type === 'string' &&
     typeof character.image === 'string' &&
+    typeof character.url === 'string' &&
     typeof character.created === 'string' &&
     CHARACTER_STATUSES.some(status => status === character.status) &&
     CHARACTER_GENDERS.some(gender => gender === character.gender) &&
     Array.isArray(character.episode) &&
-    !!character.origin &&
-    !!character.location
+    character.episode.every(episode => typeof episode === 'string') &&
+    isCharacterLocation(character.origin) &&
+    isCharacterLocation(character.location)
   );
+}
+
+function isCharacterLocation(value: unknown): value is Character['location'] {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  const location = value as Partial<Character['location']>;
+  return typeof location.name === 'string' && typeof location.url === 'string';
 }
 
 function removeLegacyRemoteAvatar(character: Character): Character {
