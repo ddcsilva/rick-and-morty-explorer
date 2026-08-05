@@ -1,0 +1,31 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.character-edit {
+  max-width: 560px;
+  margin-inline: auto;
+  padding: var(--app-space-8);
+  text-align: center;
+  background: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-panel);
+}
+
+.character-edit__icon {
+  width: 48px;
+  height: 48px;
+  color: var(--app-color-primary);
+  font-size: 48px;
+}
+
+.character-edit__title {
+  margin: var(--app-space-4) 0 var(--app-space-2);
+  font-size: 1.5rem;
+}
+
+.character-edit__description {
+  margin: 0 0 var(--app-space-6);
+  color: var(--app-color-text-muted);
+}

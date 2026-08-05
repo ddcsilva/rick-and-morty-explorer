@@ -1,65 +1,71 @@
-.dialog-heading {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
-  padding: var(--space-6) var(--space-6) 0;
+:host {
+  display: block;
+  min-width: 0;
 }
 
-.warning-icon {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 auto;
-  color: var(--color-danger);
-  background: var(--color-danger-soft);
-  border-radius: 50%;
-  place-items: center;
-}
-
-h2[mat-dialog-title] {
-  margin: 0;
-  padding: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.dialog-heading p,
-mat-dialog-content p {
-  margin: var(--space-1) 0 0;
-  color: var(--color-text-muted);
-}
-
-mat-dialog-content {
-  padding: var(--space-3) var(--space-6) var(--space-2);
-}
-
-mat-dialog-actions {
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-6) var(--space-6);
-}
-
-mat-dialog-actions button {
-  min-height: 44px;
-}
-
-@media (max-width: 399px) {
-  .dialog-heading {
-    padding-inline: var(--space-4);
+.delete-dialog {
+  &__heading {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--app-space-4);
+    padding: var(--app-space-6) var(--app-space-6) 0;
   }
 
-  mat-dialog-content {
-    padding-inline: var(--space-4);
+  &__icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    color: var(--app-color-danger);
+    background: var(--app-color-danger-soft);
+    border-radius: 50%;
+    place-items: center;
   }
 
-  mat-dialog-actions {
-    align-items: stretch;
-    padding-inline: var(--space-4);
-    flex-direction: column;
-  }
-
-  mat-dialog-actions button {
-    width: 100%;
+  &__title {
     margin: 0;
+    padding: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  &__description,
+  &__message {
+    margin: var(--app-space-1) 0 0;
+    color: var(--app-color-text-muted);
+  }
+
+  &__content {
+    padding: var(--app-space-3) var(--app-space-6) var(--app-space-2);
+  }
+
+  &__actions {
+    gap: var(--app-space-2);
+    padding: var(--app-space-4) var(--app-space-6) var(--app-space-6);
+  }
+
+  &__action {
+    min-height: 44px;
+  }
+}
+
+@media (width < 400px) {
+  .delete-dialog {
+    &__heading,
+    &__content {
+      padding-inline: var(--app-space-4);
+    }
+
+    &__actions {
+      align-items: stretch;
+      padding-inline: var(--app-space-4);
+      flex-direction: column;
+    }
+
+    &__action {
+      width: 100%;
+      margin: 0;
+    }
   }
 }

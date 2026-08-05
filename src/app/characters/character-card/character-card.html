@@ -1,11 +1,12 @@
 <a
-  class="card-link"
+  class="character-card"
   [routerLink]="['/characters', character().id]"
   [attr.aria-label]="'Ver detalhes de ' + character().name">
-  <mat-card appearance="outlined" class="character-card">
-    <div class="image-frame">
+  <mat-card appearance="outlined" class="character-card__surface">
+    <div class="character-card__image-frame">
       @if (!imageUnavailable()) {
       <img
+        class="character-card__image"
         [src]="character().image"
         [alt]="'Retrato de ' + character().name"
         width="400"
@@ -14,20 +15,20 @@
         [attr.fetchpriority]="priority() ? 'high' : null"
         (error)="useImageFallback()" />
       } @else {
-      <span class="image-fallback" aria-hidden="true">{{ initials() }}</span>
+      <span class="character-card__image-fallback" aria-hidden="true">{{ initials() }}</span>
       }
     </div>
 
-    <mat-card-content>
-      <div class="card-heading">
-        <h3>{{ character().name }}</h3>
+    <mat-card-content class="character-card__content">
+      <div class="character-card__heading">
+        <h3 class="character-card__title">{{ character().name }}</h3>
         @if (local()) {
-        <span class="local-label">Local</span>
+        <span class="character-card__local-label">Local</span>
         }
       </div>
-      <p class="species">{{ species() }}</p>
-      <p class="status" [class]="'status ' + statusTone()">
-        <span class="status-dot" aria-hidden="true"></span>
+      <p class="character-card__species">{{ species() }}</p>
+      <p [class]="'character-card__status character-card__status--' + statusTone()">
+        <span class="character-card__status-dot" aria-hidden="true"></span>
         {{ status() }}
       </p>
     </mat-card-content>

@@ -1,45 +1,49 @@
-<section aria-labelledby="page-title">
-  <header class="page-header">
+<section class="character-list" aria-labelledby="page-title">
+  <header class="character-list__header">
     <div>
-      <p class="eyebrow">Rick and Morty Explorer</p>
-      <h1 id="page-title">Personagens</h1>
-      <p class="page-description">Explore personagens do universo de Rick and Morty.</p>
+      <p class="character-list__eyebrow">Rick and Morty Explorer</p>
+      <h1 id="page-title" class="character-list__title">Personagens</h1>
+      <p class="character-list__description">Explore personagens do universo de Rick and Morty.</p>
     </div>
 
-    <a mat-flat-button routerLink="/characters/new" class="create-button">
+    <a mat-flat-button routerLink="/characters/new" class="character-list__create-button">
       <mat-icon aria-hidden="true">add</mat-icon>
       Criar personagem
     </a>
   </header>
 
-  <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+  <mat-form-field appearance="outline" class="character-list__search" subscriptSizing="dynamic">
     <mat-label>Buscar personagens</mat-label>
-    <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+    <mat-icon matIconPrefix class="character-list__search-icon" aria-hidden="true">search</mat-icon>
     <input
       #searchInput
       matInput
-      type="search"
+      type="text"
+      inputmode="search"
+      enterkeyhint="search"
       autocomplete="off"
       [value]="store.searchTerm()"
       (input)="search($event)" />
     @if (store.searchTerm()) {
-    <button mat-icon-button matSuffix type="button" aria-label="Limpar busca" (click)="clearSearch()">
+    <button mat-icon-button matIconSuffix type="button" aria-label="Limpar busca" (click)="clearSearch()">
       <mat-icon aria-hidden="true">close</mat-icon>
     </button>
     }
   </mat-form-field>
 
   @if (store.filteredLocalCharacters().length > 0) {
-  <section class="character-section" aria-labelledby="local-heading">
-    <div class="section-heading">
-      <span class="section-icon local" aria-hidden="true"><mat-icon>person_add</mat-icon></span>
+  <section class="character-list__section" aria-labelledby="local-heading">
+    <div class="character-list__section-heading">
+      <span class="character-list__section-icon character-list__section-icon--local" aria-hidden="true">
+        <mat-icon>person_add</mat-icon>
+      </span>
       <div>
-        <h2 id="local-heading">Criados por você</h2>
-        <p>{{ store.filteredLocalCharacters().length }} personagem(ns) local(is)</p>
+        <h2 id="local-heading" class="character-list__section-title">Criados por você</h2>
+        <p class="character-list__section-description">{{ localCharacterCountLabel() }}</p>
       </div>
     </div>
 
-    <div class="character-grid">
+    <div class="character-list__grid">
       @for (character of store.filteredLocalCharacters(); track character.id) {
       <ibm-character-card [character]="character" [local]="true" />
       }
@@ -47,50 +51,64 @@
   </section>
   }
 
-  <section class="character-section api-section" aria-labelledby="api-heading">
-    <div class="section-heading">
-      <span class="section-icon api" aria-hidden="true"><mat-icon>public</mat-icon></span>
+  <section class="character-list__section" aria-labelledby="api-heading">
+    <div class="character-list__section-heading">
+      <span class="character-list__section-icon" aria-hidden="true"><mat-icon>public</mat-icon></span>
       <div>
-        <h2 #apiHeading id="api-heading" tabindex="-1">Rick and Morty API</h2>
-        <p>Personagens oficiais da série</p>
+        <h2 #apiHeading id="api-heading" class="character-list__section-title" tabindex="-1">Rick and Morty API</h2>
+        <p class="character-list__section-description">Personagens oficiais da série</p>
       </div>
     </div>
 
     @if (store.loading()) {
-    <p class="visually-hidden" role="status" aria-live="polite">Carregando personagens da API…</p>
-    <div class="character-grid" aria-hidden="true">
+    <p class="app-visually-hidden" role="status" aria-live="polite">Carregando personagens da API…</p>
+    <div class="character-list__grid" aria-hidden="true">
       @for (skeleton of skeletons; track skeleton) {
-      <div class="skeleton-card">
-        <span class="skeleton image"></span>
-        <span class="skeleton title"></span>
-        <span class="skeleton line"></span>
-        <span class="skeleton line short"></span>
+      <div class="character-list__skeleton-card">
+        <span class="character-list__skeleton character-list__skeleton--image"></span>
+        <span class="character-list__skeleton character-list__skeleton--title"></span>
+        <span class="character-list__skeleton character-list__skeleton--line"></span>
+        <span class="character-list__skeleton character-list__skeleton--line character-list__skeleton--short"></span>
       </div>
       }
     </div>
     } @else if (store.error()) {
-    <div class="state-panel error" role="alert">
-      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <div class="character-list__state character-list__state--error" role="alert">
+      <mat-icon class="character-list__state-icon" aria-hidden="true">cloud_off</mat-icon>
       <div>
-        <h3>Não foi possível acessar a API</h3>
-        <p>{{ store.error() }} Os personagens criados por você continuam disponíveis.</p>
+        <h3 class="character-list__state-title">Não foi possível acessar a API</h3>
+        <p class="character-list__state-description">
+          {{ store.error() }} Os personagens criados por você continuam disponíveis.
+        </p>
       </div>
-      <button mat-stroked-button type="button" (click)="store.retryList()">Tentar novamente</button>
+      <button mat-stroked-button class="character-list__state-action" type="button" (click)="store.retryList()">
+        Tentar novamente
+      </button>
     </div>
     } @else if (store.apiCharacters().length > 0) {
-    <div class="character-grid">
+    <div class="character-list__grid">
       @for (character of store.apiCharacters(); track character.id; let first = $first) {
       <ibm-character-card [character]="character" [priority]="first" />
       }
     </div>
 
-    <nav class="pagination" aria-label="Paginação de personagens">
-      <button mat-stroked-button type="button" [disabled]="!store.hasPreviousPage()" (click)="previousPage()">
+    <nav class="character-list__pagination" aria-label="Paginação de personagens">
+      <button
+        mat-stroked-button
+        class="character-list__pagination-button"
+        type="button"
+        [disabled]="!store.hasPreviousPage()"
+        (click)="previousPage()">
         <mat-icon aria-hidden="true">arrow_back</mat-icon>
         Anterior
       </button>
       <span aria-live="polite">Página {{ store.currentPage() }} de {{ store.totalPages() }}</span>
-      <button mat-stroked-button type="button" [disabled]="!store.hasNextPage()" (click)="nextPage()">
+      <button
+        mat-stroked-button
+        class="character-list__pagination-button"
+        type="button"
+        [disabled]="!store.hasNextPage()"
+        (click)="nextPage()">
         Próxima
         <mat-icon aria-hidden="true">arrow_forward</mat-icon>
       </button>
@@ -99,16 +117,20 @@
   </section>
 
   @if (!store.loading() && !store.error() && !store.hasAnyCharacter()) {
-  <div class="empty-state">
-    <mat-icon aria-hidden="true">{{ store.searchTerm() ? 'search_off' : 'person_off' }}</mat-icon>
+  <div class="character-list__empty">
+    <mat-icon class="character-list__empty-icon" aria-hidden="true">
+      {{ store.searchTerm() ? 'search_off' : 'person_off' }}
+    </mat-icon>
     @if (store.searchTerm()) {
-    <h2>Nenhum personagem encontrado</h2>
-    <p>Nenhum resultado para “{{ store.searchTerm() }}”. Tente outro nome ou limpe a busca.</p>
+    <h2 class="character-list__empty-title">Nenhum personagem encontrado</h2>
+    <p class="character-list__empty-description">
+      Nenhum resultado para “{{ store.searchTerm() }}”. Tente outro nome ou limpe a busca.
+    </p>
     <button mat-flat-button type="button" (click)="clearSearch()">Limpar busca</button>
     } @else {
-    <h2>Nenhum personagem disponível</h2>
-    <p>Tente carregar novamente ou crie seu primeiro personagem local.</p>
-    <div class="empty-actions">
+    <h2 class="character-list__empty-title">Nenhum personagem disponível</h2>
+    <p class="character-list__empty-description">Tente carregar novamente ou crie seu primeiro personagem local.</p>
+    <div class="character-list__empty-actions">
       <button mat-stroked-button type="button" (click)="store.retryList()">Tentar novamente</button>
       <a mat-flat-button routerLink="/characters/new">Criar personagem</a>
     </div>

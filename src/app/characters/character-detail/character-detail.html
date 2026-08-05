@@ -1,95 +1,104 @@
-<section class="detail-page" aria-labelledby="character-title">
-  <a mat-button routerLink="/characters" class="back-link">
+<section class="character-detail" aria-label="Detalhes do personagem">
+  <a mat-button routerLink="/characters" class="character-detail__back-link">
     <mat-icon aria-hidden="true">arrow_back</mat-icon>
     Voltar para personagens
   </a>
 
   @if (loading()) {
-  <p class="visually-hidden" role="status" aria-live="polite">Carregando personagem…</p>
-  <div class="detail-skeleton" aria-hidden="true">
-    <span class="skeleton-image"></span>
+  <p class="app-visually-hidden" role="status" aria-live="polite">Carregando personagem…</p>
+  <div class="character-detail__skeleton" aria-hidden="true">
+    <span class="character-detail__skeleton-image"></span>
     <div>
-      <span class="skeleton-line title"></span>
-      <span class="skeleton-line"></span>
-      <span class="skeleton-line"></span>
-      <span class="skeleton-line short"></span>
+      <span class="character-detail__skeleton-line character-detail__skeleton-line--title"></span>
+      <span class="character-detail__skeleton-line"></span>
+      <span class="character-detail__skeleton-line"></span>
+      <span class="character-detail__skeleton-line character-detail__skeleton-line--short"></span>
     </div>
   </div>
   } @else if (errorMessage()) {
-  <div class="error-panel" role="alert">
-    <mat-icon aria-hidden="true">error</mat-icon>
+  <div class="character-detail__error" role="alert">
+    <mat-icon class="character-detail__error-icon" aria-hidden="true">error</mat-icon>
     <div>
-      <h1 id="character-title">Não foi possível abrir o personagem</h1>
-      <p>{{ errorMessage() }}</p>
+      <h1 id="character-title" class="character-detail__error-title">Não foi possível abrir o personagem</h1>
+      <p class="character-detail__error-description">{{ errorMessage() }}</p>
     </div>
     @if (!invalidId()) {
     <button mat-stroked-button type="button" (click)="store.retrySelected()">Tentar novamente</button>
     }
   </div>
   } @else if (store.selectedCharacter(); as character) {
-  <mat-card appearance="outlined" class="detail-card">
-    <div class="character-image-frame">
+  <mat-card appearance="outlined" class="character-detail__surface">
+    <div class="character-detail__image-frame">
       @if (!imageUnavailable()) {
       <img
+        class="character-detail__image"
         [src]="character.image"
         [alt]="'Retrato de ' + character.name"
         width="560"
         height="560"
         (error)="useImageFallback()" />
       } @else {
-      <span aria-hidden="true">{{ initials() }}</span>
+      <span class="character-detail__image-fallback" aria-hidden="true">{{ initials() }}</span>
       }
     </div>
 
-    <div class="detail-content">
+    <div class="character-detail__content">
       <div>
-        <p class="eyebrow">Detalhes do personagem</p>
-        <h1 id="character-title">{{ character.name }}</h1>
-        <div class="chips" aria-label="Características principais">
-          <span [class]="'chip status-' + character.status.toLowerCase()"> {{ statusLabel(character.status) }} </span>
-          <span class="chip">{{ speciesLabel(character.species) }}</span>
-          <span class="chip">{{ genderLabel(character.gender) }}</span>
+        <p class="character-detail__eyebrow">Detalhes do personagem</p>
+        <h1 id="character-title" class="character-detail__title">{{ character.name }}</h1>
+        <div class="character-detail__chips" role="list" aria-label="Características principais">
+          <span
+            [class]="'character-detail__chip character-detail__chip--' + character.status.toLowerCase()"
+            role="listitem">
+            {{ statusLabel(character.status) }}
+          </span>
+          <span class="character-detail__chip" role="listitem">{{ speciesLabel(character.species) }}</span>
+          <span class="character-detail__chip" role="listitem">{{ genderLabel(character.gender) }}</span>
         </div>
       </div>
 
-      <dl>
+      <dl class="character-detail__definition-list">
         @if (character.type) {
-        <div>
-          <dt>Tipo</dt>
-          <dd>{{ character.type }}</dd>
+        <div class="character-detail__definition-row">
+          <dt class="character-detail__term">Tipo</dt>
+          <dd class="character-detail__value">{{ character.type }}</dd>
         </div>
         }
-        <div>
-          <dt>Origem</dt>
-          <dd>{{ character.origin.name }}</dd>
+        <div class="character-detail__definition-row">
+          <dt class="character-detail__term">Origem</dt>
+          <dd class="character-detail__value">{{ character.origin.name }}</dd>
         </div>
-        <div>
-          <dt>Localização</dt>
-          <dd>{{ character.location.name }}</dd>
+        <div class="character-detail__definition-row">
+          <dt class="character-detail__term">Localização</dt>
+          <dd class="character-detail__value">{{ character.location.name }}</dd>
         </div>
-        <div>
-          <dt>Episódios</dt>
-          <dd>{{ character.episode.length }}</dd>
+        <div class="character-detail__definition-row">
+          <dt class="character-detail__term">Episódios</dt>
+          <dd class="character-detail__value">{{ character.episode.length }}</dd>
         </div>
       </dl>
 
       @if (store.selectedIsLocal()) {
-      <div class="source-note local">
+      <div class="character-detail__source character-detail__source--local">
         <mat-icon aria-hidden="true">person_add</mat-icon>
         Criado localmente
       </div>
-      <div class="detail-actions">
+      <div class="character-detail__actions">
         <a mat-flat-button [routerLink]="['/characters', character.id, 'edit']">
           <mat-icon aria-hidden="true">edit</mat-icon>
           Editar
         </a>
-        <button mat-stroked-button type="button" class="delete-button" (click)="deleteCharacter()">
+        <button
+          mat-stroked-button
+          type="button"
+          class="app-button--danger character-detail__delete-button"
+          (click)="deleteCharacter()">
           <mat-icon aria-hidden="true">delete</mat-icon>
           Excluir
         </button>
       </div>
       } @else {
-      <div class="source-note api">
+      <div class="character-detail__source character-detail__source--api">
         <mat-icon aria-hidden="true">lock</mat-icon>
         Personagem da API · somente leitura
       </div>

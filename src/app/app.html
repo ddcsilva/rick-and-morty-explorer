@@ -1,21 +1,22 @@
-<a class="skip-link" href="#main-content">Pular para o conteúdo</a>
+<a class="app-shell__skip-link" href="#main-content">Pular para o conteúdo</a>
 
 <div class="app-shell">
-  <header class="app-header">
-    <div class="app-container header-content">
-      <a class="brand" routerLink="/characters" aria-label="Rick and Morty Explorer — início">
-        <span class="portal-mark" aria-hidden="true"></span>
-        <span>
+  <header class="app-shell__header">
+    <div class="app-shell__container app-shell__header-content">
+      <a class="app-shell__brand" routerLink="/characters" aria-label="Rick and Morty Explorer — início">
+        <span class="app-shell__portal-mark" aria-hidden="true"></span>
+        <span class="app-shell__brand-copy">
           <strong>Rick and Morty</strong>
           <small>Explorer</small>
         </span>
       </a>
 
-      <nav aria-label="Navegação principal">
+      <nav class="app-shell__navigation" aria-label="Navegação principal">
         <a
           mat-button
+          class="app-shell__nav-link"
           routerLink="/characters"
-          routerLinkActive="active-link"
+          routerLinkActive="app-shell__nav-link--active"
           [routerLinkActiveOptions]="{ exact: false }">
           Personagens
         </a>
@@ -23,19 +24,19 @@
     </div>
   </header>
 
-  <main id="main-content" class="app-main" tabindex="-1">
-    <div class="app-container">
+  <main id="main-content" class="app-shell__main" tabindex="-1">
+    <div class="app-shell__container">
       <router-outlet />
     </div>
   </main>
 
-  <footer class="app-footer">
-    <div class="app-container footer-content">
+  <footer class="app-shell__footer">
+    <div class="app-shell__container app-shell__footer-content">
       <span>
         Desenvolvido por
         <a href="https://github.com/ddcsilva" target="_blank" rel="noopener noreferrer">Danilo Silva</a>
       </span>
-      <a href="https://rickandmortyapi.com" target="_blank" rel="noopener noreferrer"> Dados: Rick and Morty API </a>
+      <a href="https://rickandmortyapi.com" target="_blank" rel="noopener noreferrer">Dados: Rick and Morty API</a>
     </div>
   </footer>
 </div>
