@@ -21,7 +21,7 @@ Personagens vindos da API são somente leitura. Personagens criados pelo usuári
 - Angular 22 com standalone components, signals, `httpResource` e Signal Forms;
 - Angular Material 22 e SCSS com Material Design 3;
 - TypeScript 6 e RxJS;
-- Vitest, jsdom, ESLint e Prettier.
+- Vitest, jsdom, ESLint, Stylelint e Prettier.
 
 ## Executando localmente
 
@@ -44,13 +44,13 @@ A aplicação estará disponível em `http://localhost:4200`.
 | `npm run build`         | gera o build de produção                   |
 | `npm test`              | executa os testes unitários                |
 | `npm run test:coverage` | executa os testes com cobertura V8         |
-| `npm run lint`          | valida o código com ESLint                 |
+| `npm run lint`          | valida TypeScript, templates e SCSS        |
 | `npm run format`        | formata os arquivos com Prettier           |
 | `npm run format:check`  | verifica a formatação sem modificar código |
 
 ## Arquitetura
 
-O shell e a configuração global ficam em `src/app`. O domínio está concentrado em `src/app/characters`, organizado por páginas e componentes próximos aos seus estilos e testes. Um store escopado às rotas coordena a API, a busca e o estado; a persistência local permanece isolada em um serviço próprio.
+O shell e a configuração global ficam em `src/app`. O domínio está concentrado em `src/app/characters`, com cada conceito próximo do próprio template, estilo e teste. Um store escopado às rotas coordena API e estado, enquanto a persistência fica isolada em um serviço próprio. Os estilos usam SCSS encapsulado e BEM-lite.
 
 ## Créditos
 
