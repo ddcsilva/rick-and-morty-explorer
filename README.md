@@ -78,4 +78,6 @@ npm run build
 
 The [Rick and Morty API](https://rickandmortyapi.com/) supplies the catalog data and character images.
 
-The first README identifies the project license as MIT. The repository history contains no separate `LICENSE` file.
+## License
+
+The application code is available under the [MIT License](LICENSE).
