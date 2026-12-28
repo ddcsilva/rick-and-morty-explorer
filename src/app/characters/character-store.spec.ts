@@ -71,7 +71,7 @@ describe(CharacterStore, () => {
 
     store.deactivateList();
     TestBed.tick();
-    pendingRequest.flush(response([createCharacter({ name: 'Stale result' })]));
+    expect(pendingRequest.cancelled).toBe(true);
     await settle();
 
     expect(store.apiCharacters()).toEqual([]);
