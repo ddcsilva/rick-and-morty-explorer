@@ -8,6 +8,8 @@ import { CharacterStorage } from './character-storage';
 
 const CHARACTER_API_URL = 'https://rickandmortyapi.com/api/character';
 
+const RATE_LIMIT_MESSAGE = 'Limite de consultas da API atingido. Aguarde alguns minutos antes de tentar novamente.';
+
 @Injectable()
 export class CharacterStore {
   private readonly storage = inject(CharacterStorage);
@@ -67,7 +69,7 @@ export class CharacterStore {
   });
   readonly apiCharacters = computed(() => (this.listResource.hasValue() ? this.listResource.value().results : []));
   readonly totalPages = computed(() => (this.listResource.hasValue() ? this.listResource.value().info.pages : 0));
-  readonly loading = this.listResource.isLoading;
+  readonly loading = computed(() => this.searchState() !== this.debouncedSearch() || this.listResource.isLoading());
   readonly error = computed(() => this.mapListError(this.listResource.error()));
   readonly hasPreviousPage = computed(() => this.pageState() > 1);
   readonly hasNextPage = computed(() => this.pageState() < this.totalPages());
@@ -94,6 +96,9 @@ export class CharacterStore {
       return null;
     }
 
+    if (error instanceof HttpErrorResponse && error.status === 429) {
+      return RATE_LIMIT_MESSAGE;
+    }
     return error instanceof HttpErrorResponse && error.status === 404
       ? 'Personagem não encontrado.'
       : 'Não foi possível carregar este personagem.';
@@ -141,8 +146,8 @@ export class CharacterStore {
     this.listResource.reload();
   }
 
-  selectCharacter(id: number): void {
-    this.selectedIdState.set(Number.isSafeInteger(id) && id > 0 ? id : null);
+  selectCharacter(id: number | null): void {
+    this.selectedIdState.set(id !== null && Number.isSafeInteger(id) && id > 0 ? id : null);
   }
 
   retrySelected(): void {
@@ -188,6 +193,8 @@ export class CharacterStore {
       return null;
     }
 
-    return 'Não foi possível carregar os personagens da API.';
+    return error instanceof HttpErrorResponse && error.status === 429
+      ? RATE_LIMIT_MESSAGE
+      : 'Não foi possível carregar os personagens da API.';
   }
 }

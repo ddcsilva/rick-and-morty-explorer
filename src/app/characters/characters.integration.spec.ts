@@ -96,6 +96,30 @@ describe('characters integration', () => {
     expect(paginationButton('Próxima').disabled).toBe(true);
   });
 
+  it('hides stale retry actions while the cleared search is being debounced', async () => {
+    vi.useFakeTimers();
+    await harness.navigateByUrl('/characters', CharacterList);
+    TestBed.tick();
+    flushList(response());
+    await settle();
+    const input = requiredElement<HTMLInputElement>('input[type="text"]');
+    input.value = 'no matches';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(300);
+    TestBed.tick();
+    expectList(1, 'no matches').flush(null, { status: 404, statusText: 'Not Found' });
+    await settle();
+    requiredElement<HTMLButtonElement>('[aria-label="Limpar busca"]').click();
+    await settle();
+    expect(buttonOrLink('Tentar novamente')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('[role="status"]')).toBeTruthy();
+    await vi.advanceTimersByTimeAsync(300);
+    TestBed.tick();
+    flushList(response());
+    await settle();
+    expect(harness.routeNativeElement?.textContent).toContain('Rick Sanchez');
+  });
+
   it('advances the unfiltered collection through page four', async () => {
     await harness.navigateByUrl('/characters', CharacterList);
     TestBed.tick();

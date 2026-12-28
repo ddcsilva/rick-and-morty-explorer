@@ -220,6 +220,7 @@
   }
 
   &__empty-description {
+    overflow-wrap: anywhere;
     margin: 0 0 var(--app-space-6);
     color: var(--app-color-text-muted);
   }

@@ -113,7 +113,7 @@ describe(CharacterStore, () => {
     store.setSearchTerm('Morty');
     TestBed.tick();
     expect(store.currentPage()).toBe(2);
-    expect(store.loading()).toBe(false);
+    expect(store.loading()).toBe(true);
     http.expectNone(request => request.url === apiUrl && request.params.get('page') === '1');
     await vi.advanceTimersByTimeAsync(300);
     TestBed.tick();
@@ -161,6 +161,24 @@ describe(CharacterStore, () => {
 
     expect(store.error()).toBeNull();
     expect(store.apiCharacters()).toEqual([]);
+  });
+
+  it('reports the API rate limit without retrying automatically', async () => {
+    setup();
+    expectList().flush(null, { status: 429, statusText: 'Too Many Requests' });
+    await settle();
+    expect(store.error()).toContain('Limite de consultas');
+  });
+
+  it('cancels the last detail request when leaving the route', () => {
+    setup([], false);
+    store.selectCharacter(1);
+    TestBed.tick();
+    const pending = http.expectOne(apiUrl + '/1');
+    store.selectCharacter(null);
+    TestBed.tick();
+    expect(pending.cancelled).toBe(true);
+    expect(store.selectedCharacter()).toBeNull();
   });
 
   it('reports an unexpected 404 for the unfiltered collection', async () => {
@@ -334,6 +352,11 @@ describe(CharacterStore, () => {
 
   it.each([
     [404, 'Not Found', 'Personagem não encontrado.'],
+    [
+      429,
+      'Too Many Requests',
+      'Limite de consultas da API atingido. Aguarde alguns minutos antes de tentar novamente.',
+    ],
     [500, 'Server Error', 'Não foi possível carregar este personagem.'],
   ] as const)('maps a %s detail failure and reloads it on demand', async (status, statusText, message) => {
     setup();

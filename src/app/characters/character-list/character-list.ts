@@ -21,6 +21,7 @@ export class CharacterList implements OnDestroy {
     const count = this.store.filteredLocalCharacters().length;
     return `${count} ${count === 1 ? 'personagem local' : 'personagens locais'}`;
   });
+
   constructor() {
     this.store.activateList();
   }

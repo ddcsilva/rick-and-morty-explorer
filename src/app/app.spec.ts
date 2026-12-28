@@ -19,6 +19,11 @@ describe(App, () => {
     expect(navigation.getAttribute('aria-label')).toBe('Navegação principal');
     expect(characterLink.getAttribute('href')).toBe('/characters');
     expect(main.id).toBe('main-content');
+    skipLink.focus();
+    const click = new MouseEvent('click', { cancelable: true });
+    skipLink.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(main);
     expect(externalLinks).toHaveLength(2);
     expect(externalLinks.every(link => link.target === '_blank' && link.rel === 'noopener noreferrer')).toBe(true);
   });

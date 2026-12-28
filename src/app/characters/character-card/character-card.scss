@@ -69,6 +69,7 @@
 
   &__title {
     display: -webkit-box;
+    overflow-wrap: anywhere;
     overflow: hidden;
     margin: 0;
     color: var(--app-color-text);
@@ -97,6 +98,7 @@
   }
 
   &__species {
+    overflow-wrap: anywhere;
     margin-top: var(--app-space-2);
     color: var(--app-color-text-muted);
   }

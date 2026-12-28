@@ -3,7 +3,8 @@
     <p class="character-form__eyebrow">Personagem local</p>
     <h1 id="form-title" class="character-form__title">{{ editing() ? 'Editar personagem' : 'Criar personagem' }}</h1>
     <p class="character-form__description">
-      {{ editing() ? 'Atualize as informações salvas neste navegador.' : 'Adicione um personagem à sua coleção local.'
+      {{
+        editing() ? 'Atualize as informações salvas neste navegador.' : 'Adicione um personagem à sua coleção local.'
       }}
     </p>
   </header>
@@ -11,10 +12,10 @@
   <mat-card appearance="outlined" class="character-form__surface">
     <form class="character-form__form" novalidate (submit)="onSubmit($event)">
       @if (saveError()) {
-      <div class="character-form__save-error" role="alert">
-        <mat-icon aria-hidden="true">error</mat-icon>
-        {{ saveError() }}
-      </div>
+        <div class="character-form__save-error" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          {{ saveError() }}
+        </div>
       }
 
       <div class="character-form__grid">
@@ -23,9 +24,9 @@
           class="character-form__field character-form__field--full"
           subscriptSizing="dynamic">
           <mat-label>Nome</mat-label>
-          <input matInput [formField]="characterForm.name" autocomplete="off" />
+          <input matInput aria-required="true" [formField]="characterForm.name" autocomplete="off" />
           @if (characterForm.name().touched() && characterForm.name().invalid()) {
-          <mat-error>{{ characterForm.name().errors()[0].message }}</mat-error>
+            <mat-error>{{ characterForm.name().errors()[0].message }}</mat-error>
           }
         </mat-form-field>
 
@@ -33,7 +34,7 @@
           <mat-label>Status</mat-label>
           <mat-select [formField]="characterForm.status">
             @for (status of statusOptions; track status) {
-            <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+              <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
@@ -42,16 +43,16 @@
           <mat-label>Gênero</mat-label>
           <mat-select [formField]="characterForm.gender">
             @for (gender of genderOptions; track gender) {
-            <mat-option [value]="gender">{{ genderLabel(gender) }}</mat-option>
+              <mat-option [value]="gender">{{ genderLabel(gender) }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="character-form__field" subscriptSizing="dynamic">
           <mat-label>Espécie</mat-label>
-          <input matInput [formField]="characterForm.species" autocomplete="off" />
+          <input matInput aria-required="true" [formField]="characterForm.species" autocomplete="off" />
           @if (characterForm.species().touched() && characterForm.species().invalid()) {
-          <mat-error>{{ characterForm.species().errors()[0].message }}</mat-error>
+            <mat-error>{{ characterForm.species().errors()[0].message }}</mat-error>
           }
         </mat-form-field>
 
@@ -59,7 +60,7 @@
           <mat-label>Tipo (opcional)</mat-label>
           <input matInput [formField]="characterForm.type" autocomplete="off" />
           @if (characterForm.type().touched() && characterForm.type().invalid()) {
-          <mat-error>{{ characterForm.type().errors()[0].message }}</mat-error>
+            <mat-error>{{ characterForm.type().errors()[0].message }}</mat-error>
           }
         </mat-form-field>
       </div>
@@ -75,8 +76,11 @@
         </button>
         <button mat-flat-button type="submit" class="character-form__action" [disabled]="saving()">
           @if (saving()) {
-          <mat-spinner class="character-form__spinner" diameter="18" aria-hidden="true"></mat-spinner>
-          Salvando… } @else { {{ editing() ? 'Salvar alterações' : 'Criar personagem' }} }
+            <mat-spinner class="character-form__spinner" diameter="18" aria-hidden="true"></mat-spinner>
+            Salvando…
+          } @else {
+            {{ editing() ? 'Salvar alterações' : 'Criar personagem' }}
+          }
         </button>
       </div>
     </form>

@@ -16,7 +16,8 @@ describe(CharacterCard, () => {
 
     const link = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('/characters/1');
-    expect(link.getAttribute('aria-label')).toContain('Rick Sanchez');
+    expect(link.textContent).toContain('Ver detalhes de');
+    expect(link.textContent).toContain('Rick Sanchez');
   });
 
   it('shows status as text in addition to color', async () => {
@@ -62,7 +63,7 @@ describe(CharacterCard, () => {
 
     const image = fixture.nativeElement.querySelector('img') as HTMLImageElement;
     expect(image.src).toBe('https://example.com/morty.jpg');
-    expect(image.alt).toBe('Retrato de Morty Smith');
+    expect(image.alt).toBe('');
   });
 
   it('identifies locally created characters without hiding their status', async () => {

@@ -1,13 +1,16 @@
-<a class="app-shell__skip-link" href="#main-content">Pular para o conteúdo</a>
+<a class="app-shell__skip-link" href="#main-content" (click)="$event.preventDefault(); mainContent.focus()"
+  >Pular para o conteúdo</a
+>
 
 <div class="app-shell">
   <header class="app-shell__header">
     <div class="app-shell__container app-shell__header-content">
-      <a class="app-shell__brand" routerLink="/characters" aria-label="Rick and Morty Explorer — início">
+      <a class="app-shell__brand" routerLink="/characters">
         <span class="app-shell__portal-mark" aria-hidden="true"></span>
         <span class="app-shell__brand-copy">
           <strong>Rick and Morty</strong>
           <small>Explorer</small>
+          <span class="app-visually-hidden">Início</span>
         </span>
       </a>
 
@@ -24,7 +27,7 @@
     </div>
   </header>
 
-  <main id="main-content" class="app-shell__main" tabindex="-1">
+  <main #mainContent id="main-content" class="app-shell__main" tabindex="-1">
     <div class="app-shell__container">
       <router-outlet />
     </div>

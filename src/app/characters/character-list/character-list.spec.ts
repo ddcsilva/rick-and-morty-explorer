@@ -151,6 +151,16 @@ describe(CharacterList, () => {
     expect(await searchInput.isFocused()).toBe(true);
   });
 
+  it('explains why only local matches are visible', async () => {
+    searchTerm.set('Luna');
+    localCharacters.set([createCharacter({ id: 10_001, name: 'Luna', image: '' })]);
+    hasAnyCharacter.set(true);
+    const fixture = TestBed.createComponent(CharacterList);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain('Nenhum personagem da API');
+    expect(fixture.nativeElement.querySelector('.character-list__empty')).toBeNull();
+  });
+
   it('offers useful recovery actions when no character is available', async () => {
     const fixture = TestBed.createComponent(CharacterList);
     const loader = TestbedHarnessEnvironment.loader(fixture);

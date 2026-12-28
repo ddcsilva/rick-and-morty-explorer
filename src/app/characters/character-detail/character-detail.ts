@@ -44,7 +44,10 @@ export class CharacterDetail {
   private readonly router = inject(Router);
 
   constructor() {
-    effect(() => this.store.selectCharacter(this.id()));
+    effect(onCleanup => {
+      this.store.selectCharacter(this.id());
+      onCleanup(() => this.store.selectCharacter(null));
+    });
   }
 
   protected useImageFallback(): void {

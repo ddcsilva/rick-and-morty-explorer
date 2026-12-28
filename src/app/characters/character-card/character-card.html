@@ -1,21 +1,19 @@
-<a
-  class="character-card"
-  [routerLink]="['/characters', character().id]"
-  [attr.aria-label]="'Ver detalhes de ' + character().name">
+<a class="character-card" [routerLink]="['/characters', character().id]">
+  <span class="app-visually-hidden">Ver detalhes de</span>
   <mat-card appearance="outlined" class="character-card__surface">
     <div class="character-card__image-frame">
       @if (!imageUnavailable()) {
-      <img
-        class="character-card__image"
-        [src]="character().image"
-        [alt]="'Retrato de ' + character().name"
-        width="400"
-        height="300"
-        [loading]="priority() ? 'eager' : 'lazy'"
-        [attr.fetchpriority]="priority() ? 'high' : null"
-        (error)="useImageFallback()" />
+        <img
+          class="character-card__image"
+          [src]="character().image"
+          alt=""
+          width="400"
+          height="300"
+          [loading]="priority() ? 'eager' : 'lazy'"
+          [attr.fetchpriority]="priority() ? 'high' : null"
+          (error)="useImageFallback()" />
       } @else {
-      <span class="character-card__image-fallback" aria-hidden="true">{{ initials() }}</span>
+        <span class="character-card__image-fallback" aria-hidden="true">{{ initials() }}</span>
       }
     </div>
 
@@ -23,7 +21,7 @@
       <div class="character-card__heading">
         <h3 class="character-card__title">{{ character().name }}</h3>
         @if (local()) {
-        <span class="character-card__local-label">Local</span>
+          <span class="character-card__local-label">Local</span>
         }
       </div>
       <p class="character-card__species">{{ species() }}</p>
