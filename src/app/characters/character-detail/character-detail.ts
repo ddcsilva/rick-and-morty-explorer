@@ -25,7 +25,7 @@ export class CharacterDetail {
   readonly id = input.required({ transform: numberAttribute });
 
   protected readonly store = inject(CharacterStore);
-  protected readonly invalidId = computed(() => !Number.isInteger(this.id()) || this.id() <= 0);
+  protected readonly invalidId = computed(() => !Number.isSafeInteger(this.id()) || this.id() <= 0);
   protected readonly errorMessage = computed(() =>
     this.invalidId() ? 'O identificador informado é inválido.' : this.store.selectedError()
   );
@@ -77,7 +77,7 @@ export class CharacterDetail {
 
     try {
       if (!this.store.deleteCharacter(character.id)) {
-        throw new Error('Personagem não encontrado.');
+        throw new Error('Não foi possível excluir o personagem.');
       }
 
       this.snackBar.open(`“${character.name}” foi excluído.`, 'Fechar', {
@@ -85,8 +85,9 @@ export class CharacterDetail {
         panelClass: ['app-snackbar--success'],
       });
       await this.router.navigate(['/characters']);
-    } catch {
-      this.snackBar.open('Não foi possível excluir o personagem.', 'Fechar', {
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Não foi possível excluir o personagem.';
+      this.snackBar.open(message, 'Fechar', {
         duration: 4500,
         panelClass: ['app-snackbar--error'],
       });

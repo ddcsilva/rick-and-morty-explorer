@@ -163,6 +163,42 @@ describe(CharacterStore, () => {
     expect(store.apiCharacters()).toEqual([]);
   });
 
+  it('reports an unexpected 404 for the unfiltered collection', async () => {
+    setup();
+    expectList().flush(null, { status: 404, statusText: 'Not Found' });
+    await settle();
+    expect(store.error()).toContain('API');
+  });
+
+  it.each([
+    {},
+    { info: { pages: '1' }, results: [] },
+    { info: { pages: -1 }, results: [] },
+    { info: { pages: 1 }, results: null },
+    { info: { pages: 1 }, results: [{ id: 1 }] },
+  ])('handles invalid page data without rendering broken cards (%j)', async body => {
+    setup();
+    const request = expectList();
+    expect(request.request.timeout).toBe(15_000);
+    request.flush(body);
+    await settle();
+    expect(store.apiCharacters()).toEqual([]);
+    expect(store.error()).toContain('API');
+  });
+
+  it('reports malformed details instead of leaving the loading state active', async () => {
+    setup([], false);
+    store.selectCharacter(4);
+    TestBed.tick();
+    const request = http.expectOne(apiUrl + '/4');
+    expect(request.request.timeout).toBe(15_000);
+    request.flush({ id: 4 });
+    await settle();
+    expect(store.selectedCharacter()).toBeNull();
+    expect(store.selectedLoading()).toBe(false);
+    expect(store.selectedError()).toContain('Não foi possível');
+  });
+
   it('keeps local characters visible when the API fails', async () => {
     const localCharacter = createCharacter({ id: 10_001, name: 'Local Rick', image: '' });
     setup([localCharacter]);
@@ -347,17 +383,20 @@ describe(CharacterStore, () => {
     http.expectNone(`${apiUrl}/${character.id}`);
   });
 
-  it.each([0, -1, 1.5, Number.NaN])('rejects invalid detail id %s without an HTTP request', invalidId => {
-    setup();
-    flushList(response());
+  it.each([0, -1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1])(
+    'rejects invalid detail id %s without an HTTP request',
+    invalidId => {
+      setup();
+      flushList(response());
 
-    store.selectCharacter(invalidId);
-    TestBed.tick();
+      store.selectCharacter(invalidId);
+      TestBed.tick();
 
-    expect(store.selectedCharacter()).toBeNull();
-    expect(store.selectedLoading()).toBe(false);
-    http.expectNone(request => request.url.startsWith(`${apiUrl}/`));
-  });
+      expect(store.selectedCharacter()).toBeNull();
+      expect(store.selectedLoading()).toBe(false);
+      http.expectNone(request => request.url.startsWith(`${apiUrl}/`));
+    }
+  );
 
   function setup(localCharacters: readonly Character[] = [], activateList = true): void {
     localStorage.setItem('rick-morty-local-characters', JSON.stringify(localCharacters));

@@ -40,7 +40,7 @@ export function characterSpeciesLabel(species: string): string {
     return 'Desconhecido';
   }
 
-  return speciesLabels[normalizedSpecies] ?? normalizedSpecies;
+  return Object.hasOwn(speciesLabels, normalizedSpecies) ? speciesLabels[normalizedSpecies] : normalizedSpecies;
 }
 
 export function characterInitials(name: string): string {

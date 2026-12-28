@@ -2,7 +2,8 @@ import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import type { Character, CharacterApiResponse, CharacterDraft } from './character';
+import type { Character, CharacterDraft } from './character';
+import { parseCharacter, parseCharacterPage } from './character';
 import { CharacterStorage } from './character-storage';
 
 const CHARACTER_API_URL = 'https://rickandmortyapi.com/api/character';
@@ -23,33 +24,39 @@ export class CharacterStore {
     this.debouncedSearch();
     return 1;
   });
-  private readonly listResource = httpResource<CharacterApiResponse>(() => {
-    if (!this.listActiveState()) {
-      return undefined;
-    }
+  private readonly listResource = httpResource(
+    () => {
+      if (!this.listActiveState()) {
+        return undefined;
+      }
 
-    const name = this.debouncedSearch().trim();
-    return {
-      url: CHARACTER_API_URL,
-      params: {
-        page: String(this.pageState()),
-        ...(name ? { name } : {}),
-      },
-    };
-  });
+      const name = this.debouncedSearch().trim();
+      return {
+        url: CHARACTER_API_URL,
+        timeout: 15_000,
+        params: {
+          page: String(this.pageState()),
+          ...(name ? { name } : {}),
+        },
+      };
+    },
+    { parse: parseCharacterPage }
+  );
 
-  private readonly detailResource = httpResource<Character>(() => {
-    const id = this.selectedIdState();
-    if (!id || this.findLocal(id)) {
-      return undefined;
-    }
+  private readonly detailResource = httpResource(
+    () => {
+      const id = this.selectedIdState();
+      if (!id || this.findLocal(id)) {
+        return undefined;
+      }
 
-    return `${CHARACTER_API_URL}/${id}`;
-  });
+      return { url: `${CHARACTER_API_URL}/${id}`, timeout: 15_000 };
+    },
+    { parse: parseCharacter }
+  );
 
   readonly searchTerm = this.searchState.asReadonly();
   readonly currentPage = this.pageState.asReadonly();
-  readonly localCharacters = this.localState.asReadonly();
   readonly filteredLocalCharacters = computed(() => {
     const searchTerm = this.searchState().trim().toLocaleLowerCase('pt-BR');
     if (!searchTerm) {
@@ -135,7 +142,7 @@ export class CharacterStore {
   }
 
   selectCharacter(id: number): void {
-    this.selectedIdState.set(Number.isInteger(id) && id > 0 ? id : null);
+    this.selectedIdState.set(Number.isSafeInteger(id) && id > 0 ? id : null);
   }
 
   retrySelected(): void {
@@ -177,7 +184,7 @@ export class CharacterStore {
   }
 
   private mapListError(error: unknown): string | null {
-    if (!error || (error instanceof HttpErrorResponse && error.status === 404)) {
+    if (!error || (error instanceof HttpErrorResponse && error.status === 404 && this.debouncedSearch().trim())) {
       return null;
     }
 

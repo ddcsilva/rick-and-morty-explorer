@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { Character, CharacterDraft } from './character';
-import { CHARACTER_GENDERS, CHARACTER_STATUSES } from './character';
+import { isCharacter } from './character';
 
 const STORAGE_KEY = 'rick-morty-local-characters';
 const COUNTER_KEY = 'rick-morty-character-counter';
@@ -8,9 +8,12 @@ const MINIMUM_LOCAL_ID = 10_000;
 
 @Injectable()
 export class CharacterStorage {
+  private snapshot: string | null = null;
+
   load(): Character[] {
     try {
-      const serializedCharacters = this.storage?.getItem(STORAGE_KEY);
+      const serializedCharacters = this.storage?.getItem(STORAGE_KEY) ?? null;
+      this.snapshot = serializedCharacters;
       if (!serializedCharacters) {
         return [];
       }
@@ -20,7 +23,14 @@ export class CharacterStorage {
         return [];
       }
 
-      return parsedCharacters.filter(isCharacter).map(removeLegacyRemoteAvatar);
+      const unique = new Map<number, Character>();
+      for (const character of parsedCharacters) {
+        if (isCharacter(character) && character.id >= MINIMUM_LOCAL_ID && !unique.has(character.id)) {
+          // Local drafts have no image field. Never request a persisted remote avatar.
+          unique.set(character.id, { ...character, image: '' });
+        }
+      }
+      return [...unique.values()];
     } catch {
       return [];
     }
@@ -39,6 +49,11 @@ export class CharacterStorage {
     };
 
     this.persist([character, ...characters]);
+    try {
+      this.storage?.setItem(COUNTER_KEY, String(character.id));
+    } catch {
+      // The saved collection also supplies the highest id if the legacy counter is unavailable.
+    }
     return character;
   }
 
@@ -51,7 +66,7 @@ export class CharacterStorage {
     const updatedCharacter: Character = {
       ...existingCharacter,
       ...draft,
-      image: removeLegacyRemoteAvatar(existingCharacter).image,
+      image: '',
     };
     this.persist(characters.map(character => (character.id === id ? updatedCharacter : character)));
     return updatedCharacter;
@@ -80,14 +95,17 @@ export class CharacterStorage {
       (highestId, character) => Math.max(highestId, character.id),
       MINIMUM_LOCAL_ID
     );
-    const storedCounter = Number.parseInt(this.storage?.getItem(COUNTER_KEY) ?? '', 10);
-    const nextId = Math.max(highestCharacterId, Number.isFinite(storedCounter) ? storedCounter : 0) + 1;
+    const storedCounter = Number(this.storage?.getItem(COUNTER_KEY));
+    const nextId =
+      Math.max(
+        highestCharacterId,
+        Number.isSafeInteger(storedCounter) && storedCounter < Number.MAX_SAFE_INTEGER ? storedCounter : 0
+      ) + 1;
 
-    try {
-      this.storage?.setItem(COUNTER_KEY, String(nextId));
-    } catch {
-      // Persisting the character below reports a useful error if storage is unavailable.
+    if (!Number.isSafeInteger(nextId)) {
+      throw new Error('Não foi possível gerar um identificador local.');
     }
+
     return nextId;
   }
 
@@ -97,52 +115,17 @@ export class CharacterStorage {
       throw new Error('O armazenamento local não está disponível neste navegador.');
     }
 
+    // Guard against replacing a newer collection from another tab with stale state.
+    if (storage.getItem(STORAGE_KEY) !== this.snapshot) {
+      throw new Error('A coleção mudou em outra aba. Recarregue a página antes de continuar.');
+    }
+
     try {
-      storage.setItem(STORAGE_KEY, JSON.stringify(characters));
+      const serialized = JSON.stringify(characters);
+      storage.setItem(STORAGE_KEY, serialized);
+      this.snapshot = serialized;
     } catch {
       throw new Error('Não foi possível salvar o personagem. Verifique o espaço disponível.');
     }
   }
-}
-
-function isCharacter(value: unknown): value is Character {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
-  const character = value as Partial<Character>;
-  return (
-    typeof character.id === 'number' &&
-    Number.isInteger(character.id) &&
-    character.id > 0 &&
-    typeof character.name === 'string' &&
-    typeof character.species === 'string' &&
-    typeof character.type === 'string' &&
-    typeof character.image === 'string' &&
-    typeof character.url === 'string' &&
-    typeof character.created === 'string' &&
-    CHARACTER_STATUSES.some(status => status === character.status) &&
-    CHARACTER_GENDERS.some(gender => gender === character.gender) &&
-    Array.isArray(character.episode) &&
-    character.episode.every(episode => typeof episode === 'string') &&
-    isCharacterLocation(character.origin) &&
-    isCharacterLocation(character.location)
-  );
-}
-
-function isCharacterLocation(value: unknown): value is Character['location'] {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
-  const location = value as Partial<Character['location']>;
-  return typeof location.name === 'string' && typeof location.url === 'string';
-}
-
-function removeLegacyRemoteAvatar(character: Character): Character {
-  if (!character.image.includes('ui-avatars.com')) {
-    return character;
-  }
-
-  return { ...character, image: '' };
 }

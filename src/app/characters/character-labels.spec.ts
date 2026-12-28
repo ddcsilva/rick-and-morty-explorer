@@ -40,6 +40,7 @@ describe('character labels', () => {
   });
 
   it('keeps an unknown species supplied by the API', () => {
+    expect(characterSpeciesLabel('constructor')).toBe('constructor');
     expect(characterSpeciesLabel('Gazorpian')).toBe('Gazorpian');
   });
 

@@ -37,14 +37,14 @@ describe(CharacterStorage, () => {
   });
 
   it('ignores invalid entries while preserving compatible characters', () => {
-    const character = createCharacter({ id: 10_001 });
+    const character = createCharacter({ id: 10_001, image: '' });
     localStorage.setItem('rick-morty-local-characters', JSON.stringify([character, { id: 'invalid' }]));
 
     expect(storage.load()).toEqual([character]);
   });
 
   it('rejects corrupted nested locations and episode entries', () => {
-    const character = createCharacter({ id: 10_001 });
+    const character = createCharacter({ id: 10_001, image: '' });
     const invalidOrigin = { ...character, id: 10_002, origin: { name: 'Earth' } };
     const invalidEpisodes = { ...character, id: 10_003, episode: ['episode-1', 2] };
     localStorage.setItem('rick-morty-local-characters', JSON.stringify([character, invalidOrigin, invalidEpisodes]));
@@ -121,7 +121,7 @@ describe(CharacterStorage, () => {
 
   it('updates and deletes only existing local characters', () => {
     const character = createCharacter({ id: 10_001, image: 'https://ui-avatars.com/api/?name=Rick' });
-    const untouched = createCharacter({ id: 10_002, name: 'Morty Smith' });
+    const untouched = createCharacter({ id: 10_002, name: 'Morty Smith', image: '' });
     const updated = storage.update(10_001, { ...draft, name: 'Phoenixperson' }, [character, untouched]);
 
     expect(updated?.name).toBe('Phoenixperson');
@@ -131,6 +131,39 @@ describe(CharacterStorage, () => {
     expect(storage.delete(10_001, [updated!, untouched])).toBe(true);
     expect(storage.load()).toEqual([untouched]);
     expect(storage.delete(99, [])).toBe(false);
+  });
+
+  it('keeps the first valid local record per id and prevents collisions with API routes', () => {
+    const first = createCharacter({ id: 10_001, name: 'First', image: 'https://example.org/avatar' });
+    localStorage.setItem(
+      'rick-morty-local-characters',
+      JSON.stringify([
+        createCharacter(),
+        first,
+        { ...first, name: 'Duplicate' },
+        { ...first, id: Number.MAX_SAFE_INTEGER + 1 },
+      ])
+    );
+    expect(storage.load()).toEqual([{ ...first, image: '' }]);
+  });
+
+  it('rejects stale changes without overwriting what another tab saved', () => {
+    const first = storage.create(draft, []);
+    const secondTab = new CharacterStorage();
+    const stale = secondTab.load();
+    storage.update(first.id, { ...draft, name: 'New name' }, [first]);
+
+    expect(() => secondTab.delete(first.id, stale)).toThrow('outra aba');
+    expect(() => secondTab.create(draft, stale)).toThrow('outra aba');
+    const refreshed = secondTab.load();
+    expect(refreshed[0].name).toBe('New name');
+    expect(secondTab.delete(first.id, refreshed)).toBe(true);
+  });
+
+  it('ignores a corrupt counter but never generates unsafe or duplicate ids', () => {
+    localStorage.setItem('rick-morty-character-counter', String(Number.MAX_SAFE_INTEGER));
+    expect(storage.create(draft, []).id).toBe(10_001);
+    expect(() => storage.create(draft, [createCharacter({ id: Number.MAX_SAFE_INTEGER })])).toThrow('identificador');
   });
 
   it('reports when local storage is unavailable', () => {

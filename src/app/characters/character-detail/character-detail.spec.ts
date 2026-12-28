@@ -207,6 +207,25 @@ describe(CharacterDetail, () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [new Error('Recarregue a página.'), 'Recarregue a página.'],
+    [null, 'Não foi possível excluir o personagem.'],
+  ])('keeps the detail open and reports a storage failure (%s)', async (error, message) => {
+    selectedCharacter.set(createCharacter({ id: 10_001 }));
+    selectedIsLocal.set(true);
+    deleteCharacter.mockImplementation(() => {
+      throw error;
+    });
+    dialogOpen.mockReturnValue({ afterClosed: () => of(true) });
+    const fixture = TestBed.createComponent(CharacterDetail);
+    fixture.componentRef.setInput('id', '10001');
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('.character-detail__delete-button').click();
+    await fixture.whenStable();
+    expect(snackBarOpen).toHaveBeenCalledWith(message, 'Fechar', expect.anything());
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('does not open the dialog from a stale local-only action', async () => {
     const character = createCharacter({ id: 10_001, name: 'Local Rick', image: '' });
     selectedCharacter.set(character);
